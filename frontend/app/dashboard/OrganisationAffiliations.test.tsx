@@ -18,6 +18,46 @@ const affiliation = {
 };
 const response = (data: any) => ({ ok: true, json: async () => data });
 beforeEach(() => jest.resetAllMocks());
+it("offers a dropdown without typing and filters it as the user types", async () => {
+  (fetchWithAuth as jest.Mock).mockImplementation(async (path: string) =>
+    response(
+      path.includes("organisations?")
+        ? [
+            org,
+            {
+              id: "club",
+              name: "360 Primal Fitness",
+              type: "CLUB",
+              location: "Pretoria",
+            },
+          ]
+        : { affiliations: [], can_edit: true },
+    ),
+  );
+  render(<OrganisationAffiliations />);
+  fireEvent.click(await screen.findByText("Add school or club +"));
+  await screen.findByRole("option", { name: "Montana · Pretoria" });
+  expect(
+    screen.getByRole("option", { name: "360 Primal Fitness · Pretoria" }),
+  ).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Choose a school or club"), {
+    target: { value: "org" },
+  });
+  expect(screen.getByText("Selected: Montana")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Search by name or town (optional)"), {
+    target: { value: "360" },
+  });
+  expect(
+    screen.queryByRole("option", { name: "Montana · Pretoria" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Add affiliation" }),
+  ).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("Choose a school or club"), {
+    target: { value: "club" },
+  });
+  expect(screen.getByText("Selected: 360 Primal Fitness")).toBeInTheDocument();
+});
 it("searches canonical organisations and submits only the selected organisation", async () => {
   (fetchWithAuth as jest.Mock).mockImplementation(
     async (path: string, options: any) =>
@@ -31,12 +71,13 @@ it("searches canonical organisations and submits only the selected organisation"
   );
   render(<OrganisationAffiliations />);
   fireEvent.click(await screen.findByText("Add school or club +"));
-  fireEvent.change(screen.getByLabelText("Find your school or club"), {
+  fireEvent.change(screen.getByLabelText("Search by name or town (optional)"), {
     target: { value: "Mont" },
   });
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Montana School · Pretoria" }),
-  );
+  await screen.findByRole("option", { name: "Montana · Pretoria" });
+  fireEvent.change(screen.getByLabelText("Choose a school or club"), {
+    target: { value: "org" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add affiliation" }));
   expect(await screen.findByText("Self-reported")).toBeInTheDocument();
   expect(fetchWithAuth).toHaveBeenCalledWith(
@@ -88,12 +129,13 @@ it("keeps failed saves open for retry", async () => {
   );
   render(<OrganisationAffiliations />);
   fireEvent.click(await screen.findByText("Add school or club +"));
-  fireEvent.change(screen.getByLabelText("Find your school or club"), {
+  fireEvent.change(screen.getByLabelText("Search by name or town (optional)"), {
     target: { value: "Mont" },
   });
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Montana School · Pretoria" }),
-  );
+  await screen.findByRole("option", { name: "Montana · Pretoria" });
+  fireEvent.change(screen.getByLabelText("Choose a school or club"), {
+    target: { value: "org" },
+  });
   fireEvent.click(screen.getByText("Add affiliation"));
   expect(await screen.findByRole("alert")).toHaveTextContent("Please retry");
   expect(screen.getByText("Selected: Montana")).toBeInTheDocument();

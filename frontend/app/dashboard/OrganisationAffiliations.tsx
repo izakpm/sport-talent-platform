@@ -50,7 +50,11 @@ export default function OrganisationAffiliations({
   const [error, setError] = useState("");
   useEffect(() => {
     if (window.location.hash !== "#affiliations") return;
-    const frame = requestAnimationFrame(() => document.getElementById("affiliations")?.scrollIntoView({ block: "start" }));
+    const frame = requestAnimationFrame(() =>
+      document
+        .getElementById("affiliations")
+        ?.scrollIntoView({ block: "start" }),
+    );
     return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
@@ -71,7 +75,11 @@ export default function OrganisationAffiliations({
     };
   }, [family]);
   return (
-    <section id="affiliations" className={s.card} aria-labelledby="affiliations-title">
+    <section
+      id="affiliations"
+      className={s.card}
+      aria-labelledby="affiliations-title"
+    >
       <header>
         <h2 id="affiliations-title">Schools &amp; clubs</h2>
         <p>Your sporting community, on your profile.</p>
@@ -136,14 +144,14 @@ function AffiliationList({ childId }: { childId?: string }) {
     let live = true;
     setSearchError("");
     setMatches([]);
-    if (!adding || query.trim().length < 2 || selected) {
+    if (!adding) {
       setSearching(false);
       return;
     }
     setSearching(true);
     const timer = setTimeout(() => {
       request<Organisation[]>(
-        `/affiliations/organisations?q=${encodeURIComponent(query.trim())}&type=${type}`,
+        `/affiliations/organisations?browse=true&type=${type}`,
         childId,
       )
         .then((rows) => {
@@ -160,7 +168,7 @@ function AffiliationList({ childId }: { childId?: string }) {
       live = false;
       clearTimeout(timer);
     };
-  }, [adding, query, type, selected, childId]);
+  }, [adding, type, childId, retry]);
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!selected || busy) return;
@@ -200,6 +208,16 @@ function AffiliationList({ childId }: { childId?: string }) {
       setBusy(false);
     }
   }
+  const normalise = (text: string) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const filtered = matches.filter((o) =>
+    normalise(`${o.name} ${o.location || ""}`).includes(
+      normalise(query.trim()),
+    ),
+  );
   const current =
     data?.affiliations.filter((a) =>
       ["requested", "confirmed"].includes(a.status),
@@ -326,9 +344,8 @@ function AffiliationList({ childId }: { childId?: string }) {
                   </select>
                 </label>
                 <label>
-                  Find your school or club
+                  Search by name or town (optional)
                   <input
-                    autoFocus
                     maxLength={100}
                     value={query}
                     disabled={busy}
@@ -336,50 +353,65 @@ function AffiliationList({ childId }: { childId?: string }) {
                       setQuery(e.target.value);
                       setSelected(null);
                     }}
-                    placeholder="Search by name or town"
+                    placeholder="Type to narrow the dropdown"
                   />
                 </label>
               </div>
               {searching && <p role="status">Searching…</p>}
               {searchError && (
                 <p role="alert" className={s.error}>
-                  {searchError}
+                  {searchError}{" "}
+                  <button
+                    type="button"
+                    className={s.secondary}
+                    onClick={() => setRetry((v) => v + 1)}
+                  >
+                    Retry list
+                  </button>
                 </p>
               )}
-              {!selected &&
-                !searching &&
-                query.trim().length >= 2 &&
-                !searchError && (
-                  <>
-                    <ul className={s.results}>
-                      {matches.map((o) => (
-                        <li key={o.id}>
-                          <button
-                            type="button"
-                            className={s.secondary}
-                            onClick={() => {
-                              setSelected(o);
-                              setQuery(o.name);
-                            }}
-                          >
-                            <strong>{o.name}</strong>
-                            <span>
-                              {o.type?.toUpperCase() === "SCHOOL"
-                                ? "School"
-                                : "Club"}
-                              {o.location ? ` · ${o.location}` : ""}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className={s.hint}>
-                      {matches.length
-                        ? "Showing up to 30 matches. Add more of the name or town to narrow your search."
-                        : "No matches found. Try another spelling or town. If it is missing, contact info@bulperd.com to have it added."}
-                    </p>
-                  </>
-                )}
+              <label>
+                Choose a school or club
+                <select
+                  value={selected?.id || ""}
+                  disabled={busy || searching || !!searchError}
+                  onChange={(e) =>
+                    setSelected(
+                      matches.find((o) => o.id === e.target.value) || null,
+                    )
+                  }
+                >
+                  <option value="">
+                    {searching
+                      ? "Loading schools and clubs…"
+                      : "Select from the list"}
+                  </option>
+                  {[
+                    ["SCHOOL", "Schools"],
+                    ["CLUB", "Clubs"],
+                  ].map(([key, label]) => {
+                    const rows = filtered.filter(
+                      (o) => o.type.toUpperCase() === key,
+                    );
+                    return rows.length ? (
+                      <optgroup key={key} label={label}>
+                        {rows.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}
+                            {o.location ? " · " + o.location : ""}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ) : null;
+                  })}
+                </select>
+              </label>
+              {!searching && !searchError && !filtered.length && (
+                <p className={s.hint}>
+                  No schools or clubs match. Try another name or town, or
+                  contact info@bulperd.com if yours is missing.
+                </p>
+              )}
               {selected && (
                 <div className={s.selection}>
                   <strong>Selected: {selected.name}</strong>

@@ -24,8 +24,14 @@ export class AffiliationsController {
     @Req() req: any,
     @Query('q') q: string,
     @Query('type') type: string,
+    @Query('browse') browse?: string,
   ) {
-    return this.service.search(req.user, q, type);
+    return this.service.search(
+      req.user,
+      browse === 'true' ? (q ?? '') : q,
+      type,
+      browse === 'true',
+    );
   }
   @Post() add(@Req() req: any, @Body() body: any) {
     return this.service.add(req.user, body);

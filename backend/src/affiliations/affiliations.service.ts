@@ -59,11 +59,16 @@ export class AffiliationsService {
     );
     return { affiliations, can_edit: actor.guardianMode !== 'view' };
   }
-  async search(actor: AffiliationActor, query: unknown, type: unknown) {
+  async search(
+    actor: AffiliationActor,
+    query: unknown,
+    type: unknown,
+    browse = false,
+  ) {
     await this.owner(actor);
     if (
       typeof query !== 'string' ||
-      query.trim().length < 2 ||
+      (!browse && query.trim().length < 2) ||
       query.length > 100 ||
       (type && !['SCHOOL', 'CLUB'].includes(type as string))
     )
@@ -75,7 +80,7 @@ export class AffiliationsService {
       `SELECT o.id,o.name,o.type,o.location,
       (SELECT d.logo_url FROM organisation_directory_sources d WHERE d.organisation_id=o.id AND d.logo_url IS NOT NULL ORDER BY d.source,d.external_key LIMIT 1) AS logo_url
       FROM organisations o WHERE upper(o.type) IN ('SCHOOL','CLUB') AND ($2::text IS NULL OR upper(o.type)=$2) AND (o.name ILIKE $1 OR o.location ILIKE $1)
-      ORDER BY o.name,o.id LIMIT 30`,
+      ORDER BY o.name,o.id ${browse ? '' : 'LIMIT 30'}`,
       [`%${term}%`, type || null],
     );
   }

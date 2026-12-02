@@ -5,6 +5,20 @@ const user = '11111111-1111-4111-8111-111111111111',
   parent = '33333333-3333-4333-8333-333333333333';
 describe('organisation affiliations access boundaries', () => {
   const context = { userId: user };
+  it('allows authenticated browsing without a search term and keeps the existing search limit', async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValueOnce([{ role: 'COACH' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ role: 'COACH' }])
+      .mockResolvedValueOnce([]);
+    const service = new AffiliationsService({ query } as any);
+    await service.search(context, '', 'CLUB', true);
+    expect(query.mock.calls[1][0]).not.toContain('LIMIT 30');
+    expect(query.mock.calls[1][1]).toEqual(['%%', 'CLUB']);
+    await service.search(context, 'Mont', '');
+    expect(query.mock.calls[3][0]).toContain('LIMIT 30');
+  });
   function database(role = 'ATHLETE') {
     const query = jest.fn(async (sql: string) => {
       if (sql.startsWith('SELECT role,status'))
