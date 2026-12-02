@@ -27,7 +27,7 @@ export const SESSION_TYPES = [
   {
     id: "practice",
     label: "Practice",
-    title: "Rugby practice",
+    title: "Team practice",
     duration: 90,
     color: "#16745f",
     soft: "#eaf5ef",

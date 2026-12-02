@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -40,23 +41,48 @@ export class PlanningService {
   }
   async saveTeam(userId: string, body: any, id?: string) {
     await this.authorize(userId);
-    const values = [
-      textField(body?.name, 'Team name', 100),
-      textField(body?.age_group, 'Age group', 40),
-      textField(body?.venue, 'Home venue', 160, false),
-      userId,
-    ];
-    const rows = id
-      ? await this.db.query(
-          'WITH changed AS (UPDATE coach_teams SET name=$1, age_group=$2, venue=$3 WHERE coach_id=$4 AND id=$5 RETURNING *) SELECT * FROM changed',
-          [...values, id],
-        )
-      : await this.db.query(
-          'INSERT INTO coach_teams(name,age_group,venue,coach_id) VALUES($1,$2,$3,$4) RETURNING *',
-          values,
+    return this.db.transaction(async (tx) => {
+      const current = id ? await this.ownedTeam(tx, userId, id) : null;
+      const requested = textField(
+        body?.sport ?? current?.sport ?? 'Rugby',
+        'Sport',
+        30,
+      );
+      const [sport] = await tx.query(
+        'SELECT name FROM sports WHERE lower(name)=lower($1)',
+        [requested],
+      );
+      if (!sport)
+        throw new BadRequestException('Choose a sport from the list.');
+      if (current && current.sport !== sport.name) {
+        const [used] = await tx.query(
+          'SELECT 1 FROM coach_team_players WHERE team_id=$1 UNION ALL SELECT 1 FROM coach_schedule_events WHERE team_id=$1 LIMIT 1',
+          [id],
         );
-    if (!rows[0]) throw new NotFoundException('Team not found.');
-    return rows[0];
+        if (used)
+          throw new ConflictException(
+            'This team already has players or sessions. Create a new team for a different sport.',
+          );
+      }
+      const values = [
+        textField(body?.name, 'Team name', 100),
+        textField(body?.age_group, 'Age group', 40),
+        textField(body?.venue, 'Home venue', 160, false),
+        userId,
+        sport.name,
+      ];
+      const rows = id
+        ? await tx.query(
+            'WITH changed AS (UPDATE coach_teams SET name=$1, age_group=$2, venue=$3, sport=$5 WHERE coach_id=$4 AND id=$6 RETURNING *) SELECT * FROM changed',
+            [...values, id],
+          )
+        : await tx.query(
+            'INSERT INTO coach_teams(name,age_group,venue,coach_id,sport) VALUES($1,$2,$3,$4,$5) RETURNING *',
+            values,
+          );
+      if (!rows[0]) throw new NotFoundException('Team not found.');
+      return rows[0];
+    });
   }
   async roster(userId: string, teamId: string) {
     await this.authorize(userId);
@@ -78,16 +104,26 @@ export class PlanningService {
     playerId?: string,
   ) {
     await this.authorize(userId);
-    const data = playerInput(body);
     return this.db.transaction(async (tx) => {
-      await this.ownedTeam(tx, userId, teamId);
+      const team = await this.ownedTeam(tx, userId, teamId);
+      let previousPosition = '';
       if (playerId) {
         const [player] = await tx.query(
-          'SELECT id FROM coach_team_players WHERE id=$1 AND team_id=$2',
+          'SELECT id,position FROM coach_team_players WHERE id=$1 AND team_id=$2',
           [playerId, teamId],
         );
         if (!player) throw new NotFoundException('Player not found.');
+        previousPosition = player.position || '';
       }
+      const positions = await tx.query(
+        'SELECT p.name FROM positions p JOIN sports s ON s.id=p.sport_id WHERE lower(s.name)=lower($1)',
+        [team.sport],
+      );
+      const allowed = positions.map((p) => p.name);
+      // Preserve old saved labels when editing unrelated player details.
+      if (previousPosition && body?.position === previousPosition)
+        allowed.push(previousPosition);
+      const data = playerInput(body, allowed);
       if (data[3] !== null && data[5] === 'active') {
         const conflict = await tx.query(
           `SELECT id FROM coach_team_players WHERE team_id=$1 AND shirt_number=$2 AND status='active' AND ($3::uuid IS NULL OR id<>$3::uuid)`,
@@ -159,10 +195,11 @@ export class PlanningService {
   }
   private async ownedTeam(tx: EntityManager, userId: string, teamId: string) {
     const [team] = await tx.query(
-      'SELECT id FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
+      'SELECT id,sport FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
       [teamId, userId],
     );
     if (!team) throw new NotFoundException('Team not found.');
+    return team;
   }
   async saveEvents(
     userId: string,

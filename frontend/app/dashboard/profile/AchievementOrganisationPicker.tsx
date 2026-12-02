@@ -13,10 +13,12 @@ export default function AchievementOrganisationPicker({
   value,
   onChange,
   onPendingChange,
+  nameOnly = false,
 }: {
   value: AchievementOrganisation;
   onPendingChange: (pending: boolean) => void;
   onChange: (value: AchievementOrganisation) => void;
+  nameOnly?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [manual, setManual] = useState(!value.id && !!value.name);
@@ -91,7 +93,9 @@ export default function AchievementOrganisationPicker({
                 maxLength={160}
                 onChange={(e) => onChange({ id: null, name: e.target.value })}
               />
-              <small>A manually entered name has no directory logo.</small>
+              {!nameOnly && (
+                <small>A manually entered name has no directory logo.</small>
+              )}
             </label>
           ) : (
             <>
@@ -145,8 +149,9 @@ export default function AchievementOrganisationPicker({
               )}
               {query.trim().length >= 2 && !value.id && (
                 <p>
-                  Select a result to link its logo, or clear the search to leave
-                  this blank.
+                  Select a result to{" "}
+                  {nameOnly ? "use its name" : "link its logo"}, or clear the
+                  search to leave this blank.
                 </p>
               )}
             </>

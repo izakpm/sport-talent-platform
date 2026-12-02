@@ -48,7 +48,7 @@ it("introduces real coach tools, links to registration and distinguishes the roa
   );
   expect(
     screen.getByText(
-      /We’re developing performance records and coach verification/,
+      /Log your training and request verification from your coach/,
     ),
   ).toBeInTheDocument();
   expect(

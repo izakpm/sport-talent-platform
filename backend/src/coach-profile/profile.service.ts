@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { profileInput } from './profile.validation';
 @Injectable()
@@ -30,6 +34,21 @@ export class CoachProfileService {
       );
       if (!user || user.role !== 'COACH' || user.status === 'SUSPENDED')
         throw new ForbiddenException('An active coach account is required.');
+      if (data.primary_sport) {
+        const [sport] = await tx.query(
+          'SELECT name FROM sports WHERE lower(name)=lower($1)',
+          [data.primary_sport],
+        );
+        if (sport) data.primary_sport = sport.name;
+        else {
+          const [current] = await tx.query(
+            'SELECT primary_sport FROM coach_profiles WHERE user_id=$1',
+            [userId],
+          );
+          if (current?.primary_sport !== data.primary_sport)
+            throw new BadRequestException('Choose a sport from the list.');
+        }
+      }
       const accountFields = [
         'first_name',
         'last_name',

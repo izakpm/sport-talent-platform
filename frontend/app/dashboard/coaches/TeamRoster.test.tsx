@@ -31,7 +31,7 @@ it("uses profile names as read-only for linked players", async () => {
   expect(within(dialog).getByLabelText("Last name")).toHaveAttribute(
     "readonly",
   );
-  expect(within(dialog).getByLabelText("Rugby position")).toBeEnabled();
+  expect(within(dialog).getByLabelText("Position")).toBeEnabled();
 });
 beforeEach(() => {
   request.mockReset();

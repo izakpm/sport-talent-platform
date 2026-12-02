@@ -1,4 +1,5 @@
 "use client";
+import CatalogSelect from "@/app/dashboard/CatalogSelect";
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -20,18 +21,6 @@ export type Player = {
   status: "active" | "inactive";
   linked?: boolean;
 };
-const POSITIONS = [
-  "Prop",
-  "Hooker",
-  "Lock",
-  "Flanker",
-  "Number 8",
-  "Scrum-half",
-  "Fly-half",
-  "Centre",
-  "Wing",
-  "Full-back",
-];
 const nameOf = (p: Player) => `${p.first_name} ${p.last_name}`;
 
 export default function TeamRoster({ teamId }: { teamId: string }) {
@@ -97,7 +86,9 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
         <Link href="/dashboard/coaches/teams" className={roster.back}>
           ← All teams
         </Link>
-        <span className={styles.sportTag}>Rugby · Team roster</span>
+        <span className={styles.sportTag}>
+          {team?.sport || "Team"} · Team roster
+        </span>
       </div>
       {loading ? (
         <div role="status" className={styles.loading}>
@@ -310,6 +301,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
         <PlayerEditor
           key={editor === "new" ? "new" : editor.id}
           teamId={teamId}
+          sport={team?.sport || ""}
           player={editor === "new" ? undefined : editor}
           close={() => setEditor(null)}
           saved={saved}
@@ -333,11 +325,13 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
 
 function PlayerEditor({
   teamId,
+  sport,
   player,
   close,
   saved,
 }: {
   teamId: string;
+  sport: string;
   player?: Player;
   close: () => void;
   saved: (p: Player) => void;
@@ -437,18 +431,12 @@ function PlayerEditor({
         </div>
         <div className={styles.formRow}>
           <label>
-            Rugby position
-            <select
+            Position
+            <CatalogSelect
+              sport={sport}
               value={form.position}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, position: e.target.value }))
-              }
-            >
-              <option value="">Not set</option>
-              {POSITIONS.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
+              onChange={(position) => setForm((f) => ({ ...f, position }))}
+            />
           </label>
           <label>
             Shirt number <span className={styles.optional}>optional</span>

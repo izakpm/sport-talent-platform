@@ -100,6 +100,11 @@ it("filters both schedule views and defaults new sessions to the selected team",
 it("creates a team and refreshes the persisted team list", async () => {
   let saved = false;
   request.mockImplementation(async (path, options) => {
+    if (path === "/sports")
+      return {
+        ok: true,
+        json: async () => [{ id: "hockey", name: "Hockey" }],
+      } as Response;
     if (options?.method === "POST") {
       saved = true;
       return { ok: true, json: async () => team } as Response;
@@ -114,6 +119,10 @@ it("creates a team and refreshes the persisted team list", async () => {
     await screen.findByRole("button", { name: "Create your first team" }),
   );
   const dialog = screen.getByRole("dialog");
+  await within(dialog).findByRole("option", { name: "Hockey" });
+  fireEvent.change(within(dialog).getByLabelText("Sport"), {
+    target: { value: "Hockey" },
+  });
   fireEvent.change(within(dialog).getByLabelText("Team name"), {
     target: { value: "First XV" },
   });
@@ -125,6 +134,10 @@ it("creates a team and refreshes the persisted team list", async () => {
     "/coach-planning/teams",
     expect.objectContaining({ method: "POST" }),
   );
+  const submitted = request.mock.calls.find(
+    ([, options]) => options?.method === "POST",
+  );
+  expect(JSON.parse(submitted![1].body)).toMatchObject({ sport: "Hockey" });
 });
 it("sends weekly recurrence and keeps the form open on a conflict", async () => {
   request.mockImplementation(

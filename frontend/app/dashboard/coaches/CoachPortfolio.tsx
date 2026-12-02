@@ -1,4 +1,7 @@
 "use client";
+import AchievementOrganisationPicker, {
+  type AchievementOrganisation,
+} from "../profile/AchievementOrganisationPicker";
 import { useEffect, useState, type FormEvent } from "react";
 import { fetchWithAuth } from "../../lib/api";
 import { Modal } from "./CoachWorkspace";
@@ -321,6 +324,11 @@ function Editor({
   saved: (e: Entry) => void;
 }) {
   const copy = labels[kind];
+  const [organisation, setOrganisation] = useState<AchievementOrganisation>({
+    id: null,
+    name: entry?.organization || "",
+  });
+  const [organisationPending, setOrganisationPending] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [file, setFile] = useState<File | null>(null),
@@ -328,6 +336,10 @@ function Editor({
     [openEnded, setOpenEnded] = useState(!entry?.end_date);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (organisationPending) {
+      setError("Select an organisation or choose manual entry.");
+      return;
+    }
     setBusy(true);
     setError("");
     const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -386,21 +398,37 @@ function Editor({
             placeholder={copy.placeholder}
           />
         </label>
-        <label>
-          {kind === "qualifications"
-            ? "Issuing body"
-            : "School, club or organisation"}
-          <input
-            name="organization"
-            maxLength={160}
-            defaultValue={entry?.organization}
-            placeholder={
-              kind === "qualifications"
-                ? "e.g. SA Rugby"
-                : "e.g. Pretoria Rugby Club"
-            }
-          />
-        </label>
+        {kind !== "qualifications" ? (
+          <>
+            <AchievementOrganisationPicker
+              nameOnly
+              value={organisation}
+              onChange={setOrganisation}
+              onPendingChange={setOrganisationPending}
+            />
+            <input
+              type="hidden"
+              name="organization"
+              value={organisation.name}
+            />
+          </>
+        ) : (
+          <label>
+            {kind === "qualifications"
+              ? "Issuing body"
+              : "School, club or organisation"}
+            <input
+              name="organization"
+              maxLength={160}
+              defaultValue={entry?.organization}
+              placeholder={
+                kind === "qualifications"
+                  ? "e.g. SA Rugby"
+                  : "e.g. Pretoria Rugby Club"
+              }
+            />
+          </label>
+        )}
         {kind === "history" && (
           <label>
             Coaching role

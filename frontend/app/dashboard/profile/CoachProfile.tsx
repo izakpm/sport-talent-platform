@@ -1,4 +1,5 @@
 "use client";
+import CatalogSelect from "@/app/dashboard/CatalogSelect";
 import AccountSecurity from "../AccountSecurity";
 import OrganisationAffiliations from "../OrganisationAffiliations";
 import CoachPortfolio, { type Kind } from "../coaches/CoachPortfolio";
@@ -579,11 +580,9 @@ function ProfileEditor({
               <div className={s.formRow}>
                 <label>
                   Primary sport
-                  <input
+                  <CatalogSelect
                     name="primary_sport"
-                    maxLength={80}
-                    defaultValue={profile.details.primary_sport}
-                    placeholder="e.g. Rugby"
+                    defaultValue={profile.details.primary_sport || ""}
                   />
                 </label>
                 <label>

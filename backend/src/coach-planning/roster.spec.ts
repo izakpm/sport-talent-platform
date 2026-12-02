@@ -80,6 +80,7 @@ describe('team rosters', () => {
       query: jest
         .fn()
         .mockResolvedValueOnce([{ id: 'team' }])
+        .mockResolvedValueOnce([{ name: 'Flanker' }])
         .mockResolvedValueOnce([{ id: 'existing' }]),
     };
     const service = new PlanningService({
@@ -89,6 +90,6 @@ describe('team rosters', () => {
     await expect(service.savePlayer('coach', 'team', body)).rejects.toThrow(
       'shirt number',
     );
-    expect(tx.query).toHaveBeenCalledTimes(2);
+    expect(tx.query).toHaveBeenCalledTimes(3);
   });
 });

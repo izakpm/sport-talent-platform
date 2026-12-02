@@ -1,4 +1,5 @@
 "use client";
+import CatalogSelect from "@/app/dashboard/CatalogSelect";
 import ActivityIcon from "../components/ActivityIcon";
 
 import Link from "next/link";
@@ -263,7 +264,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
       <div className={styles.topline}>
         <span>YOUR COACHING SPACE</span>
         <span className={styles.sportTag}>
-          ◉ Rugby <span> / </span> South Africa
+          Team management <span> / </span> South Africa
         </span>
       </div>
       <header className={styles.header}>
@@ -544,8 +545,8 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                     <span className={styles.emptyIcon}>▦</span>
                     <h2>Create a team before scheduling sessions</h2>
                     <p>
-                      Create a rugby squad, then add practices, gym sessions and
-                      match days.
+                      Create a team, then add practices, gym sessions and match
+                      days.
                     </p>
                     <button
                       className={styles.primary}
@@ -742,6 +743,7 @@ function TeamEditor({
   onSaved: (team: Team) => void;
 }) {
   const [name, setName] = useState(team?.name || "");
+  const [sport, setSport] = useState(team?.sport || "");
   const [age, setAge] = useState(team?.age_group || "U18");
   const [venue, setVenue] = useState(team?.venue || "");
   const [error, setError] = useState("");
@@ -755,7 +757,7 @@ function TeamEditor({
       onSaved(
         await planningRequest<Team>(team ? `/teams/${team.id}` : "/teams", {
           method: team ? "PATCH" : "POST",
-          body: JSON.stringify({ name, age_group: age, venue }),
+          body: JSON.stringify({ name, age_group: age, venue, sport }),
         }),
       );
     } catch (err) {
@@ -765,7 +767,7 @@ function TeamEditor({
   }
   return (
     <Modal
-      title={team ? "Edit your team" : "Meet your next team."}
+      title={team ? "Edit your team" : "Create a team"}
       description="Just the essentials. You can change these details later."
       close={() => !busy && close()}
     >
@@ -784,7 +786,7 @@ function TeamEditor({
         <div className={styles.formRow}>
           <label>
             Sport
-            <input value="Rugby" readOnly />
+            <CatalogSelect value={sport} onChange={setSport} required />
           </label>
           <label>
             Age group
@@ -866,7 +868,7 @@ function SessionEditor({
   );
   const [form, setForm] = useState({
     team_id: initial.teamId,
-    title: event?.title || "Rugby practice",
+    title: event?.title || "Team practice",
     kind: event?.kind || "practice",
     date: initial.date,
     start_time: event?.start_time || "16:00",

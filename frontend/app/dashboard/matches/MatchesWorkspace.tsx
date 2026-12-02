@@ -1,4 +1,5 @@
 "use client";
+import CatalogSelect from "@/app/dashboard/CatalogSelect";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
@@ -784,10 +785,9 @@ function MatchEditor({
             <>
               <label>
                 Position played
-                <input
+                <CatalogSelect
                   name="position"
-                  maxLength={80}
-                  placeholder="e.g. Eighth man"
+                  sport={match.sport}
                   defaultValue={match.stats?.position || ""}
                 />
               </label>

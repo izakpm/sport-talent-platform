@@ -13,12 +13,12 @@ export const RUGBY_POSITIONS = [
   'Wing',
   'Full-back',
 ];
-export function playerInput(body: any) {
+export function playerInput(body: any, positions = RUGBY_POSITIONS) {
   const first = textField(body?.first_name, 'First name', 80);
   const last = textField(body?.last_name, 'Last name', 80);
   const position = textField(body?.position, 'Position', 30, false);
-  if (position && !RUGBY_POSITIONS.includes(position))
-    throw new BadRequestException('Choose a rugby position.');
+  if (position && !positions.includes(position))
+    throw new BadRequestException('Choose a position for this team’s sport.');
   const number = body?.shirt_number ?? null;
   if (
     number !== null &&
