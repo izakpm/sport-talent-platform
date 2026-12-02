@@ -113,7 +113,7 @@ export default function TeamFeed({ coach = false }: { coach?: boolean }) {
         {coach && (
           <button
             className={s.primary}
-            disabled={!teams.length}
+            disabled={!teams.some((t) => !t.archived_at)}
             onClick={() => setEditor("announcement")}
           >
             + Post an update
@@ -138,7 +138,7 @@ export default function TeamFeed({ coach = false }: { coach?: boolean }) {
                 <button
                   key={key}
                   className={s.secondary}
-                  disabled={!teams.length}
+                  disabled={!teams.some((t) => !t.archived_at)}
                   onClick={() => setEditor(key)}
                 >
                   {label} +
@@ -188,6 +188,7 @@ export default function TeamFeed({ coach = false }: { coach?: boolean }) {
             {teams.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name} · {t.age_group}
+                {t.archived_at ? " · Archived" : ""}
               </option>
             ))}
           </select>
@@ -333,7 +334,7 @@ export default function TeamFeed({ coach = false }: { coach?: boolean }) {
       )}
       {editor && (
         <PostEditor
-          teams={teams}
+          teams={teams.filter((t) => !t.archived_at)}
           initialTeam={team}
           initialCategory={editor}
           close={() => setEditor(null)}
@@ -391,7 +392,11 @@ function PostEditor({
   close: () => void;
   saved: (id: string) => void;
 }) {
-  const [team, setTeam] = useState(initialTeam || teams[0]?.id || ""),
+  const [team, setTeam] = useState(
+      teams.some((t) => t.id === initialTeam)
+        ? initialTeam
+        : teams[0]?.id || "",
+    ),
     [category, setCategory] = useState(initialCategory),
     [month, setMonth] = useState(todayDate().slice(0, 7)),
     [sessions, setSessions] = useState<Session[]>([]),

@@ -91,11 +91,11 @@ export class HubService {
     const role = await this.authorize(userId);
     return role === 'COACH'
       ? this.db.query(
-          'SELECT id,name,age_group FROM coach_teams WHERE coach_id=$1 ORDER BY name',
+          'SELECT id,name,age_group,archived_at FROM coach_teams WHERE coach_id=$1 ORDER BY name',
           [userId],
         )
       : this.db.query(
-          `SELECT t.id,t.name,t.age_group FROM coach_teams t JOIN coach_player_accounts a ON a.team_id=t.id JOIN coach_team_players p ON p.id=a.player_id WHERE a.user_id=$1 AND p.status='active' ORDER BY t.name`,
+          `SELECT t.id,t.name,t.age_group,t.archived_at FROM coach_teams t JOIN coach_player_accounts a ON a.team_id=t.id JOIN coach_team_players p ON p.id=a.player_id WHERE a.user_id=$1 AND p.status='active' ORDER BY t.name`,
           [userId],
         );
   }
@@ -103,6 +103,14 @@ export class HubService {
     await this.authorize(userId, 'COACH');
     await this.ownedTeam(userId, teamId);
     return this.db.transaction(async (tx) => {
+      const [team] = await tx.query(
+        'SELECT archived_at FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
+        [teamId, userId],
+      );
+      if (!team || team.archived_at)
+        throw new ConflictException(
+          'Restore this team before changing player links.',
+        );
       const [p] = await tx.query(
         'SELECT id FROM coach_team_players WHERE id=$1 AND team_id=$2 FOR UPDATE',
         [playerId, teamId],
@@ -217,6 +225,14 @@ export class HubService {
         'Choose Session update to attach a session.',
       );
     const row = await this.db.transaction(async (tx) => {
+      const [activeTeam] = await tx.query(
+        'SELECT archived_at FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
+        [body.team_id, userId],
+      );
+      if (!activeTeam || activeTeam.archived_at)
+        throw new ConflictException(
+          'Restore this team before publishing announcements.',
+        );
       if (eventId) {
         const event = await this.ownedEvent(userId, eventId, tx, true);
         if (event.team_id !== body.team_id)

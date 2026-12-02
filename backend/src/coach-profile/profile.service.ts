@@ -20,7 +20,7 @@ export class CoachProfileService {
       [userId],
     );
     const [counts] = await this.db.query(
-      `SELECT (SELECT count(*)::int FROM coach_teams WHERE coach_id=$1) AS teams,(SELECT count(*)::int FROM coach_portfolio WHERE coach_id=$1 AND kind='achievements') AS achievements,(SELECT count(*)::int FROM coach_portfolio WHERE coach_id=$1 AND kind='history') AS history,(SELECT count(*)::int FROM coach_portfolio WHERE coach_id=$1 AND kind='qualifications') AS qualifications`,
+      `SELECT (SELECT count(*)::int FROM coach_teams WHERE coach_id=$1 AND archived_at IS NULL) AS teams,(SELECT count(*)::int FROM coach_portfolio WHERE coach_id=$1 AND kind='achievements') AS achievements,(SELECT count(*)::int FROM coach_portfolio WHERE coach_id=$1 AND kind='history') AS history,(SELECT count(*)::int FROM coach_portfolio WHERE coach_id=$1 AND kind='qualifications') AS qualifications`,
       [userId],
     );
     return { user, details: details || {}, counts };

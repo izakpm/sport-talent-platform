@@ -23,7 +23,12 @@ export async function hub<T>(
     );
   return data;
 }
-export type HubTeam = { id: string; name: string; age_group: string };
+export type HubTeam = {
+  id: string;
+  name: string;
+  age_group: string;
+  archived_at?: string | null;
+};
 export type HubEvent = {
   id: string;
   team_id: string;

@@ -90,6 +90,11 @@ export function Modal({
 
 export default function CoachWorkspace({ mode }: { mode: Mode }) {
   const [month, setMonth] = useState(() => todayDate().slice(0, 7));
+  const [teamStatus, setTeamStatus] = useState("active");
+  const [includeArchived, setIncludeArchived] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<Team | null>(null);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const [archiveError, setArchiveError] = useState("");
   const [teams, setTeams] = useState<Team[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [teamFilter, setTeamFilter] = useState("all");
@@ -115,6 +120,9 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
     } catch {}
     const selected = new URLSearchParams(window.location.search).get("team");
     if (selected) setTeamFilter(selected);
+    setIncludeArchived(
+      new URLSearchParams(window.location.search).get("archived") === "1",
+    );
   }, []);
   useEffect(() => {
     let current = true;
@@ -122,13 +130,21 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
     setError("");
     const { from, to } = monthBounds(month);
     Promise.all([
-      planningRequest<Team[]>("/teams"),
+      planningRequest<Team[]>(
+        mode === "teams" || includeArchived
+          ? "/teams?include_archived=true"
+          : "/teams",
+      ),
       planningRequest<Session[]>(`/events?from=${from}&to=${to}`),
     ])
       .then(([nextTeams, nextSessions]) => {
         if (current) {
           setTeams(nextTeams);
-          setSessions(nextSessions);
+          setSessions(
+            nextSessions.filter((s) =>
+              nextTeams.some((t) => t.id === s.team_id),
+            ),
+          );
         }
       })
       .catch((err) => {
@@ -140,8 +156,13 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
     return () => {
       current = false;
     };
-  }, [month, reload]);
+  }, [month, reload, mode, includeArchived]);
 
+  const listedTeams = teams.filter((t) =>
+    teamStatus === "archived" ? !!t.archived_at : !t.archived_at,
+  );
+  const selectedArchived = !!teams.find((t) => t.id === teamFilter)
+    ?.archived_at;
   const visible = sessions.filter(
     (s) => teamFilter === "all" || s.team_id === teamFilter,
   );
@@ -163,19 +184,44 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
     date = month === today.slice(0, 7) ? today : `${month}-01`,
     teamId = teamFilter !== "all" ? teamFilter : teams[0]?.id,
   ) => {
-    if (!teams.length) {
+    if (selectedArchived) {
+      setNotice("Restore this team before scheduling new sessions.");
+      return;
+    }
+    if (!teams.some((t) => !t.archived_at)) {
       setTeamEditor("new");
       return;
     }
     setEventEditor({
       date,
-      teamId: teams.some((t) => t.id === teamId) ? teamId : teams[0].id,
+      teamId: teams.some((t) => t.id === teamId && !t.archived_at)
+        ? teamId
+        : teams.find((t) => !t.archived_at)!.id,
     });
   };
   const saved = (message: string) => {
     setNotice(message);
     setReload((r) => r + 1);
   };
+  async function changeArchive() {
+    if (!archiveTarget || archiveBusy) return;
+    setArchiveBusy(true);
+    setArchiveError("");
+    try {
+      await planningRequest(`/teams/${archiveTarget.id}/archive`, {
+        method: "PATCH",
+        body: JSON.stringify({ archived: !archiveTarget.archived_at }),
+      });
+      saved(
+        `${archiveTarget.name} ${archiveTarget.archived_at ? "restored" : "archived"}.`,
+      );
+      setArchiveTarget(null);
+    } catch (e) {
+      setArchiveError((e as Error).message);
+    } finally {
+      setArchiveBusy(false);
+    }
+  }
   const title =
     mode === "overview"
       ? `Welcome back, ${name}.`
@@ -287,7 +333,9 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
         </div>
         <button
           className={styles.primary}
-          disabled={loading || !!error}
+          disabled={
+            loading || !!error || (mode === "schedule" && selectedArchived)
+          }
           onClick={() =>
             mode === "teams" || !teams.length
               ? setTeamEditor("new")
@@ -298,6 +346,12 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
           {mode === "teams" || !teams.length ? "Create team" : "Add session"}
         </button>
       </header>
+      {mode === "schedule" && selectedArchived && (
+        <p className={styles.formTip}>
+          Archived team · Past sessions are available to view. Restore this team
+          from My teams before changing its schedule.
+        </p>
+      )}
       {notice && (
         <div role="status" className={styles.notice}>
           {notice}
@@ -423,9 +477,25 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
             )}
             {mode === "teams" && (
               <>
+                <div className={styles.teamFilterBar}>
+                  <label htmlFor="team-status">Show teams</label>
+                  <select
+                    id="team-status"
+                    value={teamStatus}
+                    onChange={(e) => setTeamStatus(e.target.value)}
+                  >
+                    <option value="active">
+                      Active ({teams.filter((t) => !t.archived_at).length})
+                    </option>
+                    <option value="archived">
+                      Archived ({teams.filter((t) => t.archived_at).length})
+                    </option>
+                  </select>
+                </div>
                 <div className={styles.sectionHeading}>
                   <span className={styles.count}>
-                    {teams.length} {teams.length === 1 ? "team" : "teams"}
+                    {listedTeams.length}{" "}
+                    {listedTeams.length === 1 ? "team" : "teams"}
                   </span>
                   <input
                     className={styles.search}
@@ -435,10 +505,16 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </div>
-                {!teams.length ? (
+                {!listedTeams.length ? (
                   <div className={styles.empty}>
                     <span className={styles.emptyIcon}>◉</span>
-                    <h2>Create your first team</h2>
+                    <h2>
+                      {teamStatus === "archived"
+                        ? "No archived teams"
+                        : teams.length
+                          ? "Create your next team"
+                          : "Create your first team"}
+                    </h2>
                     <p>
                       Give your squad a name, choose an age group, and you’re
                       ready to plan.
@@ -447,12 +523,14 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                       className={styles.primary}
                       onClick={() => setTeamEditor("new")}
                     >
-                      Create your first team
+                      {teams.length
+                        ? "Create a new team"
+                        : "Create your first team"}
                     </button>
                   </div>
                 ) : (
                   <div className={styles.teamGrid}>
-                    {teams
+                    {listedTeams
                       .filter((t) =>
                         `${t.name} ${t.age_group}`
                           .toLowerCase()
@@ -483,13 +561,15 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                               <button
                                 className={styles.textButton}
                                 onClick={() => setTeamEditor(team)}
+                                disabled={!!team.archived_at}
                                 aria-label={`Edit ${team.name}`}
                               >
                                 Edit
                               </button>
                             </div>
                             <span className={styles.teamSport}>
-                              RUGBY · {team.age_group}
+                              {team.sport} · {team.age_group}
+                              {team.archived_at ? " · Archived" : ""}
                             </span>
                             <h2>{team.name}</h2>
                             <p className={styles.teamVenue}>
@@ -508,14 +588,29 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                               className={styles.primary}
                               href={`/dashboard/coaches/teams/${team.id}`}
                             >
-                              Manage players
+                              {team.archived_at
+                                ? "View roster"
+                                : "Manage players"}
                             </Link>
                             <Link
                               className={styles.teamLink}
-                              href={`/dashboard/coaches/schedule?team=${team.id}`}
+                              href={`/dashboard/coaches/schedule?team=${team.id}${team.archived_at ? "&archived=1" : ""}`}
                             >
-                              Open team schedule
+                              {team.archived_at
+                                ? "View past schedule"
+                                : "Open team schedule"}
                             </Link>
+                            <button
+                              className={styles.textButton}
+                              onClick={() => {
+                                setArchiveError("");
+                                setArchiveTarget(team);
+                              }}
+                            >
+                              {team.archived_at
+                                ? "Restore team"
+                                : "Archive team"}
+                            </button>
                           </article>
                         );
                       })}
@@ -657,11 +752,14 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                                 <>
                                   <button
                                     className={styles.dayNumber}
+                                    disabled={selectedArchived}
                                     onClick={() => addSession(date)}
                                     aria-label={`Add session on ${displayDate(date)}`}
                                   >
                                     <span>{Number(date.slice(-2))}</span>
-                                    <span className={styles.dayPlus}>＋</span>
+                                    {!selectedArchived && (
+                                      <span className={styles.dayPlus}>＋</span>
+                                    )}
                                   </button>
                                   <div className={styles.dayEvents}>
                                     {visible
@@ -713,21 +811,79 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
           close={() => setTeamEditor(null)}
           onSaved={(team) => {
             setTeamEditor(null);
+            setTeamStatus("active");
             setTeamFilter(team.id);
             saved(`${team.name} saved. Your team is ready to plan.`);
           }}
         />
       )}
-      {eventEditor && (
-        <SessionEditor
-          initial={eventEditor}
-          teams={teams}
+      {archiveTarget && (
+        <Modal
+          title={archiveTarget.archived_at ? "Restore team?" : "Archive team?"}
+          description={archiveTarget.name}
+          close={() => !archiveBusy && setArchiveTarget(null)}
+        >
+          <p>
+            {archiveTarget.archived_at
+              ? "This team will return to your active list. Its existing players and records will stay linked."
+              : "This moves the team out of your active list. Its players, fixtures, results, attendance and announcements are kept. Restore it before changing the roster or schedule. Create a separate team for next season."}
+          </p>
+          {archiveError && (
+            <p role="alert" className={styles.formError}>
+              {archiveError}
+            </p>
+          )}
+          <footer className={styles.formFooter}>
+            <button
+              className={styles.secondary}
+              disabled={archiveBusy}
+              onClick={() => setArchiveTarget(null)}
+            >
+              Cancel
+            </button>
+            <button
+              className={styles.primary}
+              disabled={archiveBusy}
+              onClick={changeArchive}
+            >
+              {archiveBusy
+                ? "Saving…"
+                : archiveTarget.archived_at
+                  ? "Restore team"
+                  : "Archive team"}
+            </button>
+          </footer>
+        </Modal>
+      )}
+      {eventEditor &&
+      teams.find((t) => t.id === eventEditor.teamId)?.archived_at ? (
+        <Modal
+          title={eventEditor.event?.title || "Archived team"}
+          description="Archived team · Read-only schedule"
           close={() => setEventEditor(null)}
-          onSaved={(message) => {
-            setEventEditor(null);
-            saved(message);
-          }}
-        />
+        >
+          <p>
+            {eventEditor.event?.date} · {eventEditor.event?.start_time}–
+            {eventEditor.event?.end_time}
+          </p>
+          <p>{eventEditor.event?.venue}</p>
+          <p style={{ whiteSpace: "pre-wrap" }}>{eventEditor.event?.notes}</p>
+          <Link className={styles.secondary} href="/dashboard/coaches/teams">
+            Manage archived teams
+          </Link>
+        </Modal>
+      ) : (
+        eventEditor && (
+          <SessionEditor
+            initial={eventEditor}
+            teams={teams.filter((t) => !t.archived_at)}
+            close={() => setEventEditor(null)}
+            onSaved={(message) => {
+              setEventEditor(null);
+              saved(message);
+            }}
+          />
+        )
       )}
     </div>
   );

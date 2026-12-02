@@ -38,7 +38,7 @@ export class TeamInvitationsService {
     tx: DataSource | EntityManager = this.db,
   ) {
     const [t] = await tx.query(
-      'SELECT id,name FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
+      'SELECT id,name,archived_at FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
       [team, id],
     );
     if (!t) throw new NotFoundException('Team not found.');
@@ -47,7 +47,11 @@ export class TeamInvitationsService {
   async create(id: string, team: string) {
     return this.db.transaction(async (tx) => {
       await this.authorize(id, 'COACH', tx);
-      await this.ownedTeam(id, team, tx);
+      const owned = await this.ownedTeam(id, team, tx);
+      if (owned.archived_at)
+        throw new ConflictException(
+          'This team is archived. Restore it before inviting or confirming players.',
+        );
       const [{ count }] = await tx.query(
         "SELECT count(*) FROM team_invitations WHERE team_id=$1 AND created_at>now()-interval '1 day'",
         [team],
@@ -94,7 +98,7 @@ export class TeamInvitationsService {
       );
     // A link reveals only the inviting coach and team, never players, contacts or schedule.
     const [i] = await this.db.query(
-      `SELECT i.id,t.name team_name,t.age_group,concat_ws(' ',c.first_name,c.last_name) coach_name,i.expires_at FROM team_invitations i JOIN coach_teams t ON t.id=i.team_id AND t.coach_id=i.coach_id JOIN users c ON c.id=i.coach_id WHERE i.token_hash=$1 AND i.status='open' AND i.expires_at>now() AND c.role='COACH' AND c.status IS DISTINCT FROM 'SUSPENDED'`,
+      `SELECT i.id,t.name team_name,t.age_group,concat_ws(' ',c.first_name,c.last_name) coach_name,i.expires_at FROM team_invitations i JOIN coach_teams t ON t.id=i.team_id AND t.coach_id=i.coach_id JOIN users c ON c.id=i.coach_id WHERE t.archived_at IS NULL AND i.token_hash=$1 AND i.status='open' AND i.expires_at>now() AND c.role='COACH' AND c.status IS DISTINCT FROM 'SUSPENDED'`,
       [invitationHash(token)],
     );
     if (!i)
@@ -145,7 +149,7 @@ export class TeamInvitationsService {
         );
       await this.authorize(i.coach_id, 'COACH', tx);
       const [team] = await tx.query(
-        'SELECT id FROM coach_teams WHERE id=$1 AND coach_id=$2',
+        'SELECT id FROM coach_teams WHERE id=$1 AND coach_id=$2 AND archived_at IS NULL FOR UPDATE',
         [i.team_id, i.coach_id],
       );
       if (!team)
@@ -282,7 +286,7 @@ export class TeamInvitationsService {
         throw new ConflictException('This invitation is no longer available.');
       await this.authorize(i.coach_id, 'COACH', tx);
       const [team] = await tx.query(
-        'SELECT id FROM coach_teams WHERE id=$1 AND coach_id=$2',
+        'SELECT id FROM coach_teams WHERE id=$1 AND coach_id=$2 AND archived_at IS NULL FOR UPDATE',
         [i.team_id, i.coach_id],
       );
       if (!team) throw new NotFoundException('Team not found.');

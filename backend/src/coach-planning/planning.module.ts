@@ -48,8 +48,18 @@ export class PlanningController {
   ) {
     return this.service.removePlayer(req.user.userId, team, id);
   }
-  @Get('teams') teams(@Req() req: CoachRequest) {
-    return this.service.teams(req.user.userId);
+  @Get('teams') teams(
+    @Req() req: CoachRequest,
+    @Query('include_archived') includeArchived?: string,
+  ) {
+    return this.service.teams(req.user.userId, includeArchived === 'true');
+  }
+  @Patch('teams/:id/archive') archive(
+    @Req() req: CoachRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: any,
+  ) {
+    return this.service.archiveTeam(req.user.userId, id, body?.archived);
   }
   @Post('teams') create(@Req() req: CoachRequest, @Body() body: any) {
     return this.service.saveTeam(req.user.userId, body);

@@ -23,6 +23,64 @@ const team = {
   sport: "Rugby",
   timezone: "Africa/Johannesburg",
 };
+it("confirms archiving, separates archived teams, and restores the same team", async () => {
+  let archived: string | null = null;
+  request.mockImplementation(async (path, options) => {
+    if (path.endsWith("/archive"))
+      archived = JSON.parse(options!.body as string).archived
+        ? "2026-12-02"
+        : null;
+    return {
+      ok: true,
+      json: async () =>
+        path.endsWith("/archive")
+          ? { ...team, archived_at: archived }
+          : path.split("?")[0].endsWith("/teams")
+            ? [{ ...team, archived_at: archived }]
+            : [],
+    } as Response;
+  });
+  render(<CoachWorkspace mode="teams" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Archive team" }));
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }),
+  );
+  expect(request.mock.calls.some(([, o]) => o?.method === "PATCH")).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Archive team" }));
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", {
+      name: "Archive team",
+    }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("heading", { name: "First XV" }),
+    ).not.toBeInTheDocument(),
+  );
+  fireEvent.change(screen.getByLabelText("Show teams"), {
+    target: { value: "archived" },
+  });
+  expect(
+    await screen.findByRole("heading", { name: "First XV" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "View roster" })).toHaveAttribute(
+    "href",
+    "/dashboard/coaches/teams/team-1",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Restore team" }));
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", {
+      name: "Restore team",
+    }),
+  );
+  await screen.findByRole("heading", { name: "No archived teams" });
+  fireEvent.change(screen.getByLabelText("Show teams"), {
+    target: { value: "active" },
+  });
+  expect(
+    await screen.findByRole("heading", { name: "First XV" }),
+  ).toBeInTheDocument();
+});
 beforeEach(() => {
   request.mockReset();
   HTMLDialogElement.prototype.showModal = function () {
@@ -35,7 +93,7 @@ beforeEach(() => {
     async (path) =>
       ({
         ok: true,
-        json: async () => (path.endsWith("/teams") ? [team] : []),
+        json: async () => (path.split("?")[0].endsWith("/teams") ? [team] : []),
       }) as Response,
   );
 });
@@ -72,7 +130,7 @@ it("filters both schedule views and defaults new sessions to the selected team",
       ({
         ok: true,
         json: async () =>
-          path.endsWith("/teams") ? [team, secondTeam] : sessions,
+          path.split("?")[0].endsWith("/teams") ? [team, secondTeam] : sessions,
       }) as Response,
   );
   render(<CoachWorkspace mode="schedule" />);
@@ -111,7 +169,8 @@ it("creates a team and refreshes the persisted team list", async () => {
     }
     return {
       ok: true,
-      json: async () => (path.endsWith("/teams") && saved ? [team] : []),
+      json: async () =>
+        path.split("?")[0].endsWith("/teams") && saved ? [team] : [],
     } as Response;
   });
   render(<CoachWorkspace mode="teams" />);
@@ -147,7 +206,7 @@ it("sends weekly recurrence and keeps the form open on a conflict", async () => 
         json: async () =>
           options?.method
             ? { message: "This team already has a session at that time." }
-            : path.endsWith("/teams")
+            : path.split("?")[0].endsWith("/teams")
               ? [team]
               : [],
       }) as Response,

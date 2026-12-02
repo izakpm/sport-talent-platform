@@ -32,12 +32,35 @@ export class PlanningService {
       throw new ForbiddenException('A coach account is required.');
     }
   }
-  async teams(userId: string) {
+  async teams(userId: string, includeArchived = false) {
     await this.authorize(userId);
     return this.db.query(
-      `SELECT t.*, (SELECT count(*)::int FROM coach_team_players p WHERE p.team_id=t.id AND p.status='active') AS player_count FROM coach_teams t WHERE coach_id=$1 ORDER BY created_at, id`,
-      [userId],
+      `SELECT t.*, (SELECT count(*)::int FROM coach_team_players p WHERE p.team_id=t.id AND p.status='active') AS player_count FROM coach_teams t WHERE coach_id=$1 AND ($2::boolean OR archived_at IS NULL) ORDER BY created_at, id`,
+      [userId, includeArchived],
     );
+  }
+  async archiveTeam(userId: string, id: string, archived: unknown) {
+    await this.authorize(userId);
+    if (typeof archived !== 'boolean')
+      throw new BadRequestException('Choose archive or restore.');
+    return this.db.transaction(async (tx) => {
+      await this.ownedTeam(tx, userId, id, true);
+      if (archived) {
+        const [upcoming] = await tx.query(
+          `SELECT e.id FROM coach_schedule_events e JOIN coach_teams t ON t.id=e.team_id WHERE e.team_id=$1 AND NOT e.cancelled AND (e.date+e.end_time) AT TIME ZONE t.timezone > now() LIMIT 1`,
+          [id],
+        );
+        if (upcoming)
+          throw new ConflictException(
+            'This team has upcoming sessions. Complete or cancel them before archiving.',
+          );
+      }
+      const [team] = await tx.query(
+        'UPDATE coach_teams SET archived_at=CASE WHEN $3 THEN COALESCE(archived_at,now()) ELSE NULL END WHERE id=$1 AND coach_id=$2 RETURNING *',
+        [id, userId, archived],
+      );
+      return team;
+    });
   }
   async saveTeam(userId: string, body: any, id?: string) {
     await this.authorize(userId);
@@ -193,12 +216,21 @@ export class PlanningService {
       [userId, from, to],
     );
   }
-  private async ownedTeam(tx: EntityManager, userId: string, teamId: string) {
+  private async ownedTeam(
+    tx: EntityManager,
+    userId: string,
+    teamId: string,
+    allowArchived = false,
+  ) {
     const [team] = await tx.query(
-      'SELECT id,sport FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
+      'SELECT id,sport,archived_at FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
       [teamId, userId],
     );
     if (!team) throw new NotFoundException('Team not found.');
+    if (team.archived_at && !allowArchived)
+      throw new ConflictException(
+        'This team is archived. Restore it before making changes.',
+      );
     return team;
   }
   async saveEvents(

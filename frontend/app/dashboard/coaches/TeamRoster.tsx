@@ -118,24 +118,33 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
               <div className={roster.actions}>
                 <Link
                   className={styles.secondary}
-                  href={`/dashboard/coaches/schedule?team=${team.id}`}
+                  href={`/dashboard/coaches/schedule?team=${team.id}${team.archived_at ? "&archived=1" : ""}`}
                 >
                   Team schedule
                 </Link>
                 <button
                   className={styles.primary}
+                  disabled={!!team?.archived_at}
                   onClick={() => setEditor("new")}
                 >
                   ＋ Add player
                 </button>
               </div>
             </header>
-            <TeamInvitations
-              teamId={teamId}
-              teamName={team.name}
-              players={players}
-              onConfirmed={() => setRetry((v) => v + 1)}
-            />
+            {!team.archived_at && (
+              <TeamInvitations
+                teamId={teamId}
+                teamName={team.name}
+                players={players}
+                onConfirmed={() => setRetry((v) => v + 1)}
+              />
+            )}
+            {team.archived_at && (
+              <p className={styles.formTip}>
+                Archived team. The roster is preserved. Restore this team from
+                My teams before making changes.
+              </p>
+            )}
             {notice && (
               <div role="status" className={styles.notice}>
                 {notice}
@@ -171,6 +180,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
                 </p>
                 <button
                   className={styles.primary}
+                  disabled={!!team?.archived_at}
                   onClick={() => setEditor("new")}
                 >
                   Add your first player
@@ -240,6 +250,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
                           <button
                             className={styles.secondary}
                             aria-label={`Athlete account for ${nameOf(player)}`}
+                            disabled={!!team.archived_at}
                             onClick={() => setAccountPlayer(player)}
                           >
                             Athlete account
@@ -247,6 +258,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
                           <button
                             className={styles.secondary}
                             aria-label={`Edit ${nameOf(player)}`}
+                            disabled={!!team.archived_at}
                             onClick={() => setEditor(player)}
                           >
                             Edit
@@ -254,6 +266,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
                           <button
                             className={styles.textButton}
                             aria-label={`Remove ${nameOf(player)}`}
+                            disabled={!!team.archived_at}
                             onClick={() => setRemoving(player)}
                           >
                             Remove

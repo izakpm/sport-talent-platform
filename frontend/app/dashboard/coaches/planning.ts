@@ -1,6 +1,7 @@
 import { fetchWithAuth } from "../../lib/api";
 
 export type Team = {
+  archived_at?: string | null;
   id: string;
   name: string;
   age_group: string;
