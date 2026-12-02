@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Resource, topics, durationLabel, actionLabel } from "./api";
 import s from "./resources.module.css";
 import w from "../coaches/workspace.module.css";
+import ActionIcon from "@/app/ActionIcon";
 export function embedUrl(value: string) {
   try {
     const u = new URL(value);
@@ -94,7 +95,7 @@ export default function ResourceViewer({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Read guide ↗
+              Read guide <ActionIcon />
             </a>
           </div>
         )
@@ -130,7 +131,7 @@ export default function ResourceViewer({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {actionLabel(r)} ↗
+            {actionLabel(r)} <ActionIcon />
           </a>
         </div>
       ) : (
@@ -151,7 +152,7 @@ export default function ResourceViewer({
       {r.source_url && (r.media_url || r.format === "article") && (
         <p>
           <a href={r.source_url} target="_blank" rel="noopener noreferrer">
-            Original source ↗
+            Original source <ActionIcon />
           </a>
         </p>
       )}

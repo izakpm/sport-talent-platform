@@ -128,7 +128,7 @@ it("filters the next fixture by year and opens its details", async () => {
   expect(
     screen.getByRole("region", { name: "Filtered match summary" }),
   ).toHaveTextContent("No recorded results in this view");
-  fireEvent.click(screen.getByRole("button", { name: "Match details ↗" }));
+  fireEvent.click(screen.getByRole("button", { name: "Match details" }));
   expect(screen.getByRole("dialog")).toHaveTextContent("Future derby");
 });
 it("saves athlete-owned stats with zero distinct from blank, and displays a video link", async () => {
@@ -161,7 +161,7 @@ it("saves athlete-owned stats with zero distinct from blank, and displays a vide
     within(d).getByRole("button", { name: "Save my performance" }),
   );
   expect(
-    await screen.findByRole("link", { name: "Watch my match video ↗" }),
+    await screen.findByRole("link", { name: "Watch my match video" }),
   ).toHaveAttribute("href", "https://youtu.be/example");
   expect(hub).toHaveBeenLastCalledWith(
     "/matches/m1/stats",
@@ -254,7 +254,7 @@ it("shows competition branding and published provenance without implying coach v
   await openMatch();
   expect(screen.getByText("Published result")).toBeInTheDocument();
   expect(screen.queryByText("Coach-recorded result")).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Check-e-Log ↗" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Check-e-Log" })).toHaveAttribute(
     "href",
     "https://www.checkelog.co.za/match",
   );

@@ -38,6 +38,7 @@ import { outcome } from "../matches/MatchesWorkspace";
 import { Modal } from "../coaches/CoachWorkspace";
 import s from "../coaches/workspace.module.css";
 import p from "./parents.module.css";
+import ActionIcon from "@/app/ActionIcon";
 const titles: Record<Section, [string, string]> = {
   overview: [
     "Your family's sporting week",
@@ -332,12 +333,12 @@ export function FamilyContent({ section }: { section: Section }) {
     <div className={`${s.workspace} ${p.page}`}>
       <header className={s.header}>
         <div>
-          <p className={s.eyebrow}>YOUR FAMILY. THEIR SPORT.</p>
+          <p className={s.eyebrow}>FAMILY DASHBOARD</p>
           <h1>{titles[section][0]}</h1>
           <p className={s.subtitle}>{titles[section][1]}</p>
         </div>
         <Link href="/dashboard/parents/children" className={s.secondary}>
-          Manage children ↗
+          Manage children <ActionIcon />
         </Link>
       </header>
       <div className={p.familyFilter}>
@@ -421,7 +422,7 @@ export function FamilyContent({ section }: { section: Section }) {
               <>
                 <section className={p.hero}>
                   <span className={p.eyebrow}>{monthLabel(month)}</span>
-                  <h2>Be there for every step.</h2>
+                  <h2>Your children’s schedules</h2>
                   <p>
                     {visible.length}{" "}
                     {visible.length === 1 ? "child" : "children"} ·{" "}
@@ -441,13 +442,15 @@ export function FamilyContent({ section }: { section: Section }) {
                 <div className={p.sectionHeading}>
                   <h2>Coming up</h2>
                   <Link href="/dashboard/parents/calendar">
-                    Open family calendar ↗
+                    Open family calendar <ActionIcon />
                   </Link>
                 </div>
                 {renderEvents(upcoming.slice(0, 5))}
                 <div className={p.sectionHeading}>
                   <h2>Latest team updates</h2>
-                  <Link href="/dashboard/parents/feed">View Team Feed ↗</Link>
+                  <Link href="/dashboard/parents/feed">
+                    View Team Feed <ActionIcon />
+                  </Link>
                 </div>
                 {renderFeed(posts.slice(0, 3))}
               </>
@@ -573,7 +576,7 @@ export function FamilyContent({ section }: { section: Section }) {
                           </p>
                           <p>
                             {r.profile?.details.bio ||
-                              "Their sporting story is still taking shape."}
+                              "No biography added yet."}
                           </p>
                         </>
                       )}
@@ -782,7 +785,7 @@ export function FamilyContent({ section }: { section: Section }) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
-                                    Watch match video ↗
+                                    Watch match video <ActionIcon />
                                   </a>
                                 )}
                             </div>
@@ -794,7 +797,8 @@ export function FamilyContent({ section }: { section: Section }) {
                                 editChild(r.child, "/dashboard/athlete/matches")
                               }
                             >
-                              Manage {r.child.first_name}'s match stats ↗
+                              Manage {r.child.first_name}'s match stats{" "}
+                              <ActionIcon />
                             </button>
                           )}
                         </article>
@@ -896,7 +900,7 @@ export function FamilyContent({ section }: { section: Section }) {
                           {tab === "attendance"
                             ? "Manage attendance"
                             : "Log or manage training"}{" "}
-                          ↗
+                          <ActionIcon />
                         </button>
                       </div>
                       {tab === "attendance" ? (

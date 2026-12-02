@@ -14,6 +14,7 @@ import { fetchWithAuth } from "../../lib/api";
 import { Modal } from "../coaches/CoachWorkspace";
 import s from "../coaches/workspace.module.css";
 import p from "./coach-profile.module.css";
+import ActionIcon from "@/app/ActionIcon";
 export type Profile = {
   user: {
     id: string;
@@ -237,7 +238,7 @@ export default function CoachProfile() {
                     onClick={() => setSection("personal")}
                     aria-label="Edit personal details"
                   >
-                    Edit ↗
+                    Edit <ActionIcon />
                   </button>
                 </div>
                 <dl className={p.details}>
@@ -270,7 +271,7 @@ export default function CoachProfile() {
                     onClick={() => setSection("coaching")}
                     aria-label="Edit coaching details section"
                   >
-                    Edit ↗
+                    Edit <ActionIcon />
                   </button>
                 </div>
                 <dl className={p.details}>
@@ -305,7 +306,7 @@ export default function CoachProfile() {
                   onClick={() => setSection("about")}
                   aria-label="Edit about my coaching"
                 >
-                  {details.bio ? "Edit" : "Add"} ↗
+                  {details.bio ? "Edit" : "Add"} <ActionIcon />
                 </button>
               </div>
               {details.bio ? (
@@ -362,7 +363,9 @@ export default function CoachProfile() {
                   >
                     <span className={p.number}>
                       {counts[item.key]}
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">
+                        <ActionIcon />
+                      </span>
                     </span>
                     <h3>{item.title}</h3>
                     <p>{item.hint}</p>

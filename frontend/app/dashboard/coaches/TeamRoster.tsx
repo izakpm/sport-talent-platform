@@ -8,6 +8,7 @@ import styles from "./workspace.module.css";
 import TeamInvitations from "../parents/TeamInvitations";
 import PlayerAccount from "../team-hub/PlayerAccount";
 import roster from "./roster.module.css";
+import ActionIcon from "@/app/ActionIcon";
 
 export type Player = {
   id: string;
@@ -129,7 +130,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
                   className={styles.secondary}
                   href={`/dashboard/coaches/schedule?team=${team.id}`}
                 >
-                  Team schedule ↗
+                  Team schedule <ActionIcon />
                 </Link>
                 <button
                   className={styles.primary}

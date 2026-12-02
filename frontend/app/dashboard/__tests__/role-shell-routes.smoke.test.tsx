@@ -92,7 +92,7 @@ describe("T018 role shell route smoke tests", () => {
       await screen.findByRole("heading", { name: "Welcome back, Test." }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("Your team journey starts here."),
+      await screen.findByText("You haven’t joined a team yet."),
     ).toBeInTheDocument();
     await waitFor(() => expect(pushMock).not.toHaveBeenCalled());
   });
@@ -103,7 +103,7 @@ describe("T018 role shell route smoke tests", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Your next great month, Test.",
+        name: "Welcome back, Test.",
       }),
     ).toBeInTheDocument();
     expect(

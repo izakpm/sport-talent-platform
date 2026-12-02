@@ -26,6 +26,7 @@ import {
 import styles from "./workspace.module.css";
 import SessionAttendance from "../team-hub/SessionAttendance";
 import hubStyles from "../team-hub/hub.module.css";
+import ActionIcon from "@/app/ActionIcon";
 
 type Mode = "overview" | "teams" | "schedule";
 const typeOf = (kind: string) =>
@@ -176,10 +177,10 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
   };
   const title =
     mode === "overview"
-      ? `Your next great month, ${name}.`
+      ? `Welcome back, ${name}.`
       : mode === "teams"
-        ? "Build your team."
-        : "Make every session count.";
+        ? "My teams"
+        : "Team schedule";
 
   function eventButton(session: Session, compact = false) {
     return (
@@ -228,7 +229,9 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
               {session.start_time}–{session.end_time}
               <small>{typeOf(session.kind).label}</small>
             </span>
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">
+              <ActionIcon />
+            </span>
           </>
         )}
       </button>
@@ -267,7 +270,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
         <div>
           <p className={styles.eyebrow}>
             {mode === "overview"
-              ? "THE GAME STARTS HERE"
+              ? "COACH DASHBOARD"
               : mode === "teams"
                 ? "YOUR SQUADS"
                 : "TEAM SCHEDULE"}
@@ -275,10 +278,10 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
           <h1>{title}</h1>
           <p className={styles.subtitle}>
             {mode === "teams"
-              ? "A home for each squad. A clear plan for every player."
+              ? "Manage team rosters, player accounts and invitations."
               : mode === "schedule"
-                ? "Practices, match days and everything in between. All in one place."
-                : "Bring your teams together. Give the month a clear plan."}
+                ? "Plan sessions and matches for each of your teams."
+                : "Your teams, upcoming sessions and monthly schedule."}
           </p>
         </div>
         <button
@@ -329,16 +332,16 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                   <section className={styles.playbook}>
                     <div>
                       <span className={styles.lightEyebrow}>
-                        A LITTLE STRUCTURE. A STRONGER TEAM.
+                        TEAM MANAGEMENT
                       </span>
                       <h2>
-                        Good rugby starts
+                        Manage your teams
                         <br />
-                        with a good plan.
+                        and training schedule.
                       </h2>
                       <p>
-                        Create your squad, set your weekly rhythm, and give
-                        every session a purpose.
+                        Manage player rosters, schedule sessions and share
+                        updates with your teams.
                       </p>
                       <Link
                         className={styles.yellowButton}
@@ -351,7 +354,9 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                         {teams.length
                           ? "Plan this month"
                           : "Create your first team"}{" "}
-                        <span>↗</span>
+                        <span>
+                          <ActionIcon />
+                        </span>
                       </Link>
                     </div>
                   </section>
@@ -390,19 +395,21 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                 </div>
                 <div className={styles.sectionHeading}>
                   <div>
-                    <p className={styles.eyebrow}>KEEP THE MOMENTUM</p>
+                    <p className={styles.eyebrow}>UPCOMING SESSIONS</p>
                     <h2>Coming up this month</h2>
                   </div>
                   <Link href="/dashboard/coaches/schedule">
-                    View schedule ↗
+                    View schedule <ActionIcon />
                   </Link>
                 </div>
                 {upcoming.length ? (
                   agenda(upcoming)
                 ) : (
                   <div className={styles.empty}>
-                    <span className={styles.emptyIcon}>↗</span>
-                    <h3>Your next session starts here.</h3>
+                    <span className={styles.emptyIcon}>
+                      <ActionIcon />
+                    </span>
+                    <h3>No sessions scheduled yet.</h3>
                     <p>
                       {teams.length
                         ? "Add a session or repeat a weekly routine to fill your month."
@@ -435,7 +442,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                 {!teams.length ? (
                   <div className={styles.empty}>
                     <span className={styles.emptyIcon}>◉</span>
-                    <h2>Every great season starts with a team.</h2>
+                    <h2>Create your first team</h2>
                     <p>
                       Give your squad a name, choose an age group, and you’re
                       ready to plan.
@@ -482,7 +489,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                                 onClick={() => setTeamEditor(team)}
                                 aria-label={`Edit ${team.name}`}
                               >
-                                Edit ↗
+                                Edit <ActionIcon />
                               </button>
                             </div>
                             <span className={styles.teamSport}>
@@ -505,13 +512,13 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                               className={styles.primary}
                               href={`/dashboard/coaches/teams/${team.id}`}
                             >
-                              Manage players →
+                              Manage players <ActionIcon />
                             </Link>
                             <Link
                               className={styles.teamLink}
                               href={`/dashboard/coaches/schedule?team=${team.id}`}
                             >
-                              Open team schedule <span>→</span>
+                              Open team schedule <ActionIcon />
                             </Link>
                           </article>
                         );
@@ -540,7 +547,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                 {!teams.length ? (
                   <div className={styles.empty}>
                     <span className={styles.emptyIcon}>▦</span>
-                    <h2>First, give your schedule a team.</h2>
+                    <h2>Create a team before scheduling sessions</h2>
                     <p>
                       Create a rugby squad, then add practices, gym sessions and
                       match days.

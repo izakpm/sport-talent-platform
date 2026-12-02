@@ -102,7 +102,7 @@ function setViewport(width: number, height: number) {
 }
 
 function assertResponsiveLayoutContracts() {
-  expect(screen.getByRole("link", { name: "View fixtures ↗" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "View fixtures" })).toHaveAttribute(
     "href",
     "/dashboard/schools/fixtures",
   );
@@ -121,10 +121,10 @@ describe("T019 responsive role layout tests", () => {
       setViewport(width, 844);
       const { unmount } = render(<AthleteDashboardPage />);
       expect(
-        await screen.findByText("Your team journey starts here."),
+        await screen.findByText("You haven’t joined a team yet."),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("link", { name: "View my attendance ↗" }),
+        screen.getByRole("link", { name: "View my attendance" }),
       ).toHaveAttribute("href", "/dashboard/athlete/activities#attendance");
       unmount();
     }
@@ -137,7 +137,7 @@ describe("T019 responsive role layout tests", () => {
       const { unmount } = render(<CoachDashboardPage />);
       expect(
         await screen.findByRole("heading", {
-          name: "Your next great month, Test.",
+          name: "Welcome back, Test.",
         }),
       ).toBeInTheDocument();
       expect(

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PublicHeader from "../PublicHeader";
 import PublicFooter from "../PublicFooter";
 import NetworkDirectory from "./NetworkDirectory";
+import ActionIcon from "@/app/ActionIcon";
 import s from "./network.module.css";
 
 export const metadata: Metadata = {
@@ -22,9 +23,9 @@ export default function NetworkPage() {
           <div className={s.heroInner}>
             <p className={s.eyebrow}>OUR NETWORK</p>
             <h1>
-              More connections.
+              Our sporting network
               <br />
-              <em>More opportunity.</em>
+              <em>Schools, clubs and universities.</em>
             </h1>
             <p className={s.intro}>
               Bringing schools, sporting clubs and universities closer to the
@@ -34,15 +35,7 @@ export default function NetworkPage() {
               href="mailto:info@bulperd.com?subject=PlayVerified%20partnership"
               className={s.cta}
             >
-              Partner with PlayVerified{" "}
-              <img
-                src="/apple-touch-icon_grey.png"
-                alt=""
-                aria-hidden="true"
-                width="28"
-                height="28"
-                className={s.ctaIcon}
-              />
+              Partner with PlayVerified <ActionIcon />
             </a>
           </div>
         </section>
@@ -51,9 +44,9 @@ export default function NetworkPage() {
           <div>
             <p className={s.eyebrow}>SCHOOLS · CLUBS · UNIVERSITIES</p>
             <h2>
-              Help the next generation
+              Bring your organisation
               <br />
-              take their next step.
+              to PlayVerified.
             </h2>
             <p>
               Connect with us about bringing your organisation into the
@@ -64,15 +57,7 @@ export default function NetworkPage() {
             href="mailto:info@bulperd.com?subject=PlayVerified%20partnership"
             className={s.cta}
           >
-            Let’s talk{" "}
-            <img
-              src="/apple-touch-icon_grey.png"
-              alt=""
-              aria-hidden="true"
-              width="28"
-              height="28"
-              className={s.ctaIcon}
-            />
+            Let’s talk <ActionIcon />
           </a>
         </section>
       </main>

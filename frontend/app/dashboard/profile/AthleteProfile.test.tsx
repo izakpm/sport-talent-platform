@@ -118,7 +118,7 @@ it("saves personal details and updates the sidebar event", async () => {
   window.addEventListener("profile-updated", listener);
   render(<AthleteProfile />);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Edit my details ↗" }),
+    await screen.findByRole("button", { name: "Edit my details" }),
   );
   fireEvent.change(screen.getByLabelText("First name"), {
     target: { value: "New name" },

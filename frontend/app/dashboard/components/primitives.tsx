@@ -1,15 +1,25 @@
-import Link from 'next/link';
-import { type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
-import { theme } from '../../styles/theme';
+import ActionIcon from "@/app/ActionIcon";
+import Link from "next/link";
+import {
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { theme } from "../../styles/theme";
 
 type SurfaceCardProps = {
   children: ReactNode;
-  padding?: CSSProperties['padding'];
-  radius?: CSSProperties['borderRadius'];
+  padding?: CSSProperties["padding"];
+  radius?: CSSProperties["borderRadius"];
   style?: CSSProperties;
 };
 
-export function SurfaceCard({ children, padding = 20, radius = theme.spacing.borderRadius, style }: SurfaceCardProps) {
+export function SurfaceCard({
+  children,
+  padding = 20,
+  radius = theme.spacing.borderRadius,
+  style,
+}: SurfaceCardProps) {
   return (
     <div
       style={{
@@ -41,8 +51,8 @@ export function MetricCard({ label, value, note, style }: MetricCardProps) {
           margin: 0,
           color: theme.colors.textMuted,
           fontSize: 12,
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
+          textTransform: "uppercase",
+          letterSpacing: "0.08em",
           fontWeight: 700,
         }}
       >
@@ -50,7 +60,7 @@ export function MetricCard({ label, value, note, style }: MetricCardProps) {
       </p>
       <p
         style={{
-          margin: '10px 0 0',
+          margin: "10px 0 0",
           fontSize: 30,
           color: theme.colors.textPrimary,
           fontWeight: 700,
@@ -61,7 +71,7 @@ export function MetricCard({ label, value, note, style }: MetricCardProps) {
       {note ? (
         <p
           style={{
-            margin: '10px 0 0',
+            margin: "10px 0 0",
             color: theme.colors.textMuted,
             fontSize: 13,
           }}
@@ -83,19 +93,22 @@ type ActionLinkListProps = {
   withArrow?: boolean;
 };
 
-export function ActionLinkList({ items, withArrow = false }: ActionLinkListProps) {
+export function ActionLinkList({
+  items,
+  withArrow = false,
+}: ActionLinkListProps) {
   return (
-    <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+    <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: withArrow ? 'space-between' : 'flex-start',
-            textDecoration: 'none',
-            padding: '10px 12px',
+            display: "flex",
+            alignItems: "center",
+            justifyContent: withArrow ? "space-between" : "flex-start",
+            textDecoration: "none",
+            padding: "10px 12px",
             borderRadius: 12,
             background: theme.colors.infoSoft,
             border: `1px solid ${theme.colors.border}`,
@@ -104,7 +117,7 @@ export function ActionLinkList({ items, withArrow = false }: ActionLinkListProps
           }}
         >
           <span>{item.label}</span>
-          {withArrow ? <span aria-hidden="true">→</span> : null}
+          {withArrow ? <ActionIcon /> : null}
         </Link>
       ))}
     </div>
@@ -113,34 +126,37 @@ export function ActionLinkList({ items, withArrow = false }: ActionLinkListProps
 
 type StatusPillProps = {
   label: string;
-  tone?: 'default' | 'success' | 'warning' | 'error';
+  tone?: "default" | "success" | "warning" | "error";
 };
 
-export function StatusPill({ label, tone = 'default' }: StatusPillProps) {
-  const toneStyles: Record<NonNullable<StatusPillProps['tone']>, CSSProperties> = {
+export function StatusPill({ label, tone = "default" }: StatusPillProps) {
+  const toneStyles: Record<
+    NonNullable<StatusPillProps["tone"]>,
+    CSSProperties
+  > = {
     default: {
       background: theme.colors.infoSoft,
       color: theme.colors.primary,
     },
     success: {
       background: theme.colors.successSoft,
-      color: '#166534',
+      color: "#166534",
     },
     warning: {
       background: theme.colors.warningSoft,
-      color: '#92400e',
+      color: "#92400e",
     },
     error: {
       background: theme.colors.errorSoft,
-      color: '#991b1b',
+      color: "#991b1b",
     },
   };
 
   return (
     <span
       style={{
-        display: 'inline-block',
-        padding: '8px 12px',
+        display: "inline-block",
+        padding: "8px 12px",
         borderRadius: theme.spacing.borderRadiusPill,
         fontWeight: 700,
         fontSize: 12,
@@ -154,11 +170,19 @@ export function StatusPill({ label, tone = 'default' }: StatusPillProps) {
 
 type ActionButtonProps = {
   label: string;
-  tone?: 'primary' | 'success' | 'neutral';
+  tone?: "primary" | "success" | "neutral";
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
-export function ActionButton({ label, tone = 'primary', style, ...props }: ActionButtonProps) {
-  const toneStyles: Record<NonNullable<ActionButtonProps['tone']>, CSSProperties> = {
+export function ActionButton({
+  label,
+  tone = "primary",
+  style,
+  ...props
+}: ActionButtonProps) {
+  const toneStyles: Record<
+    NonNullable<ActionButtonProps["tone"]>,
+    CSSProperties
+  > = {
     primary: {
       background: theme.colors.primary,
       color: theme.colors.white,
@@ -180,10 +204,10 @@ export function ActionButton({ label, tone = 'primary', style, ...props }: Actio
       {...props}
       style={{
         borderRadius: 14,
-        border: 'none',
+        border: "none",
         fontWeight: 700,
-        padding: '10px 18px',
-        cursor: props.disabled ? 'not-allowed' : 'pointer',
+        padding: "10px 18px",
+        cursor: props.disabled ? "not-allowed" : "pointer",
         opacity: props.disabled ? 0.65 : 1,
         ...toneStyles[tone],
         ...style,
@@ -201,17 +225,20 @@ type DetailListItem = {
 
 type DetailListProps = {
   items: DetailListItem[];
-  labelColumnWidth?: CSSProperties['gridTemplateColumns'];
+  labelColumnWidth?: CSSProperties["gridTemplateColumns"];
 };
 
-export function DetailList({ items, labelColumnWidth = '150px 1fr' }: DetailListProps) {
+export function DetailList({
+  items,
+  labelColumnWidth = "150px 1fr",
+}: DetailListProps) {
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: "grid", gap: 12 }}>
       {items.map((item) => (
         <div
           key={item.label}
           style={{
-            display: 'grid',
+            display: "grid",
             gridTemplateColumns: labelColumnWidth,
             gap: 12,
           }}

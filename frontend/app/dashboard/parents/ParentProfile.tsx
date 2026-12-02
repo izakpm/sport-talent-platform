@@ -13,6 +13,7 @@ import { fetchWithAuth } from "../../lib/api";
 import s from "../coaches/workspace.module.css";
 import p from "./parents.module.css";
 import c from "./parent-profile.module.css";
+import ActionIcon from "@/app/ActionIcon";
 type Parent = {
   id: string;
   role: string;
@@ -164,7 +165,7 @@ export default function ParentProfile() {
           </p>
         </div>
         <Link className={s.secondary} href="/dashboard/parents/children">
-          My children ↗
+          My children <ActionIcon />
         </Link>
       </header>
       {loading ? (
@@ -345,7 +346,7 @@ export default function ParentProfile() {
               className={s.secondary}
               href="/dashboard/parents/children/profiles"
             >
-              View children's profiles ↗
+              View children's profiles <ActionIcon />
             </Link>
           </section>
         </>

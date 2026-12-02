@@ -14,6 +14,7 @@ import s from "../../coaches/workspace.module.css";
 import a from "./activities.module.css";
 import TrainingSummary from "./TrainingSummary";
 import ActivityIcon from "../../components/ActivityIcon";
+import ActionIcon from "@/app/ActionIcon";
 type Action = {
   kind: "request" | "withdraw" | "delete";
   activity: TrainingActivity;
@@ -84,7 +85,7 @@ export default function AthleteActivities() {
       <header className={s.header}>
         <div>
           <p className={a.eyebrow}>MY TRAINING LOG</p>
-          <h2>Put your work on record.</h2>
+          <h2>Training activities</h2>
           <p className={s.subtitle}>
             Log the session. Capture the detail. Ask your coach to confirm it.
           </p>
@@ -206,7 +207,9 @@ export default function AthleteActivities() {
             coach’s QR code at training. No separate log is needed.
           </p>
         </div>
-        <a href="#attendance">Team attendance ↗</a>
+        <a href="#attendance">
+          Team attendance <ActionIcon />
+        </a>
       </aside>
       {!data && !error ? (
         <p role="status">Loading your training log…</p>

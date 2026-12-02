@@ -15,6 +15,7 @@ import { Modal } from "../coaches/CoachWorkspace";
 import s from "../coaches/workspace.module.css";
 import p from "./coach-profile.module.css";
 import a from "./athlete-profile.module.css";
+import ActionIcon from "@/app/ActionIcon";
 type Entry = {
   id: string;
   kind: "achievement" | "metric";
@@ -225,8 +226,10 @@ export default function AthleteProfile({
       <header className={a.heading}>
         <div>
           <p className={a.eyebrow}>MY SPORTING PROFILE</p>
-          <h1>The work. The progress. You.</h1>
-          <p>Build a record of the athlete you are becoming.</p>
+          <h1>My sporting profile</h1>
+          <p>
+            Manage your details, sports, achievements and performance records.
+          </p>
         </div>
       </header>
       {error && (
@@ -254,7 +257,7 @@ export default function AthleteProfile({
             <small>Change photo</small>
           </button>
           <div>
-            <p className={p.kicker}>YOUR SPORTING STORY</p>
+            <p className={p.kicker}>ATHLETE</p>
             <h2>
               {user.first_name} {user.last_name}
             </h2>
@@ -280,7 +283,7 @@ export default function AthleteProfile({
           className={s.primary}
           onClick={() => setEditor({ kind: "personal" })}
         >
-          Edit my details ↗
+          Edit my details <ActionIcon />
         </button>
       </section>
       <nav className={a.tabs} aria-label="Profile sections">
@@ -308,7 +311,7 @@ export default function AthleteProfile({
                 className={s.textButton}
                 onClick={() => setEditor({ kind: "personal" })}
               >
-                Edit ↗
+                Edit <ActionIcon />
               </button>
             </div>
             <dl className={p.details}>
@@ -340,7 +343,7 @@ export default function AthleteProfile({
                 className={s.textButton}
                 onClick={() => setEditor({ kind: "personal" })}
               >
-                Edit ↗
+                Edit <ActionIcon />
               </button>
             </div>
             <p className={p.bio}>

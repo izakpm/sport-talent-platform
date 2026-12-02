@@ -12,7 +12,7 @@ import styles from "./home.module.css";
 const questions = [
   [
     "What can I use today?",
-    "Coaches can create rugby teams, manage player rosters and plan monthly schedules. Athlete accounts and profile setup are also available. Performance verification and wider talent discovery are still being developed.",
+    "Athletes can log training, record achievements and performance metrics, and request coach verification. Coaches can manage teams, plan sessions and publish updates. Parents can manage younger children’s profiles or follow an older child’s account with approval.",
   ],
   [
     "Do my players need an account?",
@@ -105,27 +105,26 @@ export default function Home() {
               </p>
               <ul className={audience.benefits}>
                 <li>
-                  <h3>More than a name on a team sheet</h3>
+                  <h3>Your sports, positions and achievements</h3>
                   <p>
-                    Your sport. Your positions. Your identity as an athlete.
-                    Create a profile that starts with you and grows with your
-                    sporting journey.
+                    Keep your playing positions, team selections, captaincy
+                    appointments and performance results on your profile.
                   </p>
                 </li>
                 <li>
                   <h3>Build a record you can stand behind</h3>
                   <p>
-                    We’re developing performance records and coach verification
-                    so your hard work can become evidence of how far you’ve
-                    come.
+                    Log your training and request verification from your coach.
+                    Verified activities and achievements count towards your
+                    badges, with the supporting records available to view.
                   </p>
                 </li>
                 <li>
-                  <h3>One match doesn’t tell your whole story</h3>
+                  <h3>Follow your progress through the season</h3>
                   <p>
-                    Your progress deserves context. Our vision is to help
-                    coaches, schools and clubs see the athlete you’re becoming,
-                    beyond a single result.
+                    See your weekly and monthly training totals, compare
+                    performance tests, and add personal stats and video links
+                    to your team’s match results.
                   </p>
                 </li>
               </ul>
@@ -160,7 +159,7 @@ export default function Home() {
               </p>
               <ul className={audience.benefits}>
                 <li>
-                  <h3>Know your squad. Be ready to coach.</h3>
+                  <h3>Keep your team rosters up to date</h3>
                   <p>
                     Keep every team organised, from your First XV to the U16s.
                     Find player names, positions, shirt numbers and captains
@@ -210,10 +209,10 @@ export default function Home() {
                 the support to thrive.
               </h2>
               <p className={audience.intro}>
-                Your school or club is where sporting journeys take shape. We’re
-                building PlayVerified to bring fixtures, coaches and competition
-                records together, so your staff can spend less time chasing
-                updates and more time supporting every team.
+                Schools and clubs need to coordinate teams, coaches and
+                fixtures. We’re building PlayVerified to bring fixtures, coaches
+                and competition records together, so your staff can spend less
+                time chasing updates and more time supporting every team.
               </p>
               <ul className={audience.benefits}>
                 <li>
@@ -266,20 +265,20 @@ export default function Home() {
               <p className={audience.intro}>
                 You’re there for the early starts, the lifts to practice and the
                 moments that make it all worthwhile. PlayVerified helps parents
-                stay close to their children’s sporting journey, with their
-                schedules, progress and team updates in one place.
+                follow their children’s sport, with schedules, progress and team
+                updates in one place.
               </p>
               <ul className={audience.benefits}>
                 <li>
-                  <h3>Give their journey a strong start</h3>
+                  <h3>Create a profile for your child</h3>
                   <p>
                     Create a profile for a younger child without an email
                     address. Add achievements, record training and build their
-                    sporting story as they grow.
+                    sporting record as they grow.
                   </p>
                 </li>
                 <li>
-                  <h3>One family. A clearer week.</h3>
+                  <h3>See all your children’s schedules</h3>
                   <p>
                     See your children’s schedules, matches and coach
                     announcements together. Filter by child when you need to
@@ -287,7 +286,7 @@ export default function Home() {
                   </p>
                 </li>
                 <li>
-                  <h3>Stay involved as they find their feet</h3>
+                  <h3>Link an older child’s account</h3>
                   <p>
                     Link to an older child’s account with their approval to
                     follow their progress. For athletes under 18, a linked

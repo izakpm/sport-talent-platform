@@ -5,6 +5,7 @@ import Link from "next/link";
 import { fetchWithAuth } from "../../lib/api";
 import s from "./schools.module.css";
 import SchoolOverview from "./SchoolOverview";
+import ActionIcon from "@/app/ActionIcon";
 
 type Team = { id: string; name: string; season: number; sport: string };
 export type Fixture = {
@@ -381,7 +382,7 @@ export default function SchoolWorkspace({
   return (
     <div className={s.page}>
       <header>
-        <p className={s.eyebrow}>Your school. Every team.</p>
+        <p className={s.eyebrow}>SCHOOL SPORT</p>
         <h1>{title}</h1>
         <p className={s.muted}>
           {view === "teams"
@@ -423,12 +424,12 @@ export default function SchoolWorkspace({
                     <Link
                       href={`/dashboard/schools/fixtures?team=${t.id}&year=${t.season}`}
                     >
-                      Fixtures ↗
+                      Fixtures <ActionIcon />
                     </Link>
                     <Link
                       href={`/dashboard/schools/logs?team=${t.id}&year=${t.season}`}
                     >
-                      Log ↗
+                      Log <ActionIcon />
                     </Link>
                   </div>
                 </article>
@@ -556,11 +557,11 @@ export default function SchoolWorkspace({
                       </p>
                     )}
                     <a href={f.source_url} target="_blank" rel="noreferrer">
-                      Source: {f.source_label} ↗
+                      Source: {f.source_label} <ActionIcon />
                     </a>
                     {f.additional_sources.map((a, i) => (
                       <a key={i} href={a.url} target="_blank" rel="noreferrer">
-                        Also reported by {a.label} ↗
+                        Also reported by {a.label} <ActionIcon />
                       </a>
                     ))}
                   </div>
@@ -598,13 +599,15 @@ export default function SchoolWorkspace({
             Explore the published match results and season records. Competition
             titles are not inferred from a score alone.
           </p>
-          <Link href="/dashboard/schools/logs">View results ↗</Link>
+          <Link href="/dashboard/schools/logs">
+            View results <ActionIcon />
+          </Link>
         </section>
       )}
       <p className={s.muted}>
         School directory:{" "}
         <a href={school.source_url} target="_blank" rel="noreferrer">
-          Directory source ↗
+          Directory source <ActionIcon />
         </a>
       </p>
     </div>

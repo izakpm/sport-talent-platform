@@ -138,8 +138,8 @@ it("keeps team-created events read-only", async () => {
       : [{ ...event, source: "team", team_id: "team", team_name: "First XV" }],
   );
   render(<Calendar />);
-  await screen.findByRole("button", { name: "View details ↗" });
-  fireEvent.click(screen.getByRole("button", { name: "View details ↗" }));
+  await screen.findByRole("button", { name: "View details" });
+  fireEvent.click(screen.getByRole("button", { name: "View details" }));
   const dialog = screen.getByRole("dialog");
   expect(
     within(dialog).queryByRole("button", { name: "Edit personal session" }),

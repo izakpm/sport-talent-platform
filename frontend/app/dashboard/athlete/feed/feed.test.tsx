@@ -49,7 +49,7 @@ it("highlights recent important updates without resurfacing old reminders", asyn
   expect(
     screen.getByRole("heading", { name: "Old reminder" }),
   ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Open calendar ↗" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Open calendar" })).toHaveAttribute(
     "href",
     "/dashboard/athlete/calendar",
   );
@@ -113,6 +113,6 @@ it("explains missing team links", async () => {
   (hub as jest.Mock).mockResolvedValue([]);
   render(<Feed />);
   expect(
-    await screen.findByText("Your team updates start here."),
+    await screen.findByText("Join a team to see updates"),
   ).toBeInTheDocument();
 });

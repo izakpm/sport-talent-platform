@@ -72,7 +72,7 @@ it("explains how to connect when there is no linked team", async () => {
   (hub as jest.Mock).mockResolvedValue({ teams: [], people: [] });
   render(<Connections />);
   expect(
-    await screen.findByText("Your team network starts here."),
+    await screen.findByText("No team connections yet"),
   ).toBeInTheDocument();
   expect(screen.queryByLabelText("Search people")).not.toBeInTheDocument();
 });
@@ -91,6 +91,6 @@ it("falls back to initials when a photo fails", async () => {
   });
   const { container } = render(<Connections />);
   await screen.findByText("Real Coach");
-  fireEvent.error(container.querySelector("img")!);
+  fireEvent.error(container.querySelector('img[src="/missing.png"]')!);
   expect(screen.getByText("RC")).toBeInTheDocument();
 });

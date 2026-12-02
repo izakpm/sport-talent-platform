@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Workspace, Fixture } from "./SchoolWorkspace";
 import s from "./schools.module.css";
+import ActionIcon from "@/app/ActionIcon";
 
 const dateLabel = (value: string) =>
   new Date(value + "T12:00:00Z").toLocaleDateString("en-ZA", {
@@ -67,7 +68,7 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
     <div className={s.page}>
       <header className={s.overviewHeader}>
         <div>
-          <p className={s.eyebrow}>Your school. Every sport.</p>
+          <p className={s.eyebrow}>SCHOOL OVERVIEW</p>
           <h1>School dashboard</h1>
           <p className={s.muted}>
             The people, teams and moments that make your school.
@@ -131,7 +132,9 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>Sport at {school.name}</h2>
-            <Link href="/dashboard/schools/teams">Explore teams ↗</Link>
+            <Link href="/dashboard/schools/teams">
+              Explore teams <ActionIcon />
+            </Link>
           </div>
           {sports.length ? (
             sports.map((sport) => (
@@ -160,7 +163,9 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>The coaching team</h2>
-            <Link href="/dashboard/schools/coaches">View coaches ↗</Link>
+            <Link href="/dashboard/schools/coaches">
+              View coaches <ActionIcon />
+            </Link>
           </div>
           {coaches.length ? (
             <ul className={s.previewList}>
@@ -181,7 +186,7 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
           ) : (
             <div className={s.emptyPreview}>
               <span aria-hidden="true">◇</span>
-              <h3>Your coaches belong here.</h3>
+              <h3>No coaches linked yet</h3>
               <p className={s.muted}>
                 No coaches are linked yet. This space will introduce the people
                 guiding your teams.
@@ -192,14 +197,16 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>Coming up</h2>
-            <Link href="/dashboard/schools/fixtures">View fixtures ↗</Link>
+            <Link href="/dashboard/schools/fixtures">
+              View fixtures <ActionIcon />
+            </Link>
           </div>
           {upcoming.length ? (
             <ul className={s.previewList}>{upcoming.map(match)}</ul>
           ) : (
             <div className={s.emptyPreview}>
               <span aria-hidden="true">◷</span>
-              <h3>A clear view of what’s next.</h3>
+              <h3>No upcoming fixtures</h3>
               <p className={s.muted}>
                 No upcoming fixtures are recorded for {season || "this school"}.
                 Scheduled fixtures will appear here across your teams.
@@ -210,7 +217,9 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>Latest results</h2>
-            <Link href="/dashboard/schools/logs">View log ↗</Link>
+            <Link href="/dashboard/schools/logs">
+              View log <ActionIcon />
+            </Link>
           </div>
           {results.length ? (
             <>

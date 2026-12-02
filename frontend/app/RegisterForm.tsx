@@ -72,7 +72,7 @@ export default function RegisterPage() {
 
   return (
     <AuthModal title="Create your account">
-      <p className={styles.intro}>Your sporting journey starts here.</p>
+      <p className={styles.intro}>Create your PlayVerified account.</p>
       {error && (
         <p className={styles.error} role="alert">
           {error}

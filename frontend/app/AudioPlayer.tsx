@@ -13,7 +13,7 @@ export default function AudioPlayer() {
   const pathname = usePathname();
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.35);
-  const [message, setMessage] = useState("Motivation for your journey");
+  const [message, setMessage] = useState("Play training motivation");
 
   useEffect(() => {
     const media = audio.current!;

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Resource, resources } from "./api";
 import { embedUrl } from "./ResourceViewer";
 import s from "./resources.module.css";
+import ActionIcon from "@/app/ActionIcon";
 
 export default function InlineVideo({ resource }: { resource: Resource }) {
   const id = useId();
@@ -98,7 +99,7 @@ export default function InlineVideo({ resource }: { resource: Resource }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Watch on publisher’s website ↗
+            Watch on publisher’s website <ActionIcon />
           </a>
         ) : (
           <button

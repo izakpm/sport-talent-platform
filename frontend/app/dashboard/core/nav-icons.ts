@@ -9,7 +9,7 @@ export const dashboardNavIcons: Record<string, string> = {
   Log: "▥",
   Achievements: "☆",
   Schedule: "◷",
-  Activities: "↗",
+  Activities: "◴",
   Matches: "▤",
   Calendar: "◷",
   "Team Feed": "✉",

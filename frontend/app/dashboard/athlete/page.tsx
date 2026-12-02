@@ -12,6 +12,7 @@ import s from "./overview.module.css";
 import Progress from "./Progress";
 import BadgeCollection from "./BadgeCollection";
 import AffiliationBadges from "./AffiliationBadges";
+import ActionIcon from "@/app/ActionIcon";
 type Post = {
   id: string;
   title: string;
@@ -97,14 +98,14 @@ export default function AthleteOverview() {
     <div className={s.page}>
       <header className={s.header}>
         <div>
-          <p className={s.eyebrow}>YOUR SPORT. YOUR STORY.</p>
+          <p className={s.eyebrow}>ATHLETE DASHBOARD</p>
           <h1>Welcome back{user.first_name ? `, ${user.first_name}` : ""}.</h1>
-          <p>Keep showing up. Make every session part of your story.</p>
+          <p>Your training, results and team updates.</p>
           <AffiliationBadges />
         </div>
         <div className={s.headerActions}>
           <Link className={s.outline} href="/dashboard/profile">
-            My sporting profile ↗
+            My sporting profile <ActionIcon />
           </Link>
           <BadgeCollection compact />
         </div>
@@ -118,18 +119,18 @@ export default function AthleteOverview() {
       <section className={s.hero}>
         <img src="/Athlete.png" alt="Rugby athlete on the field" />
         <div className={s.heroContent}>
-          <p className={s.eyebrow}>BUILT THROUGH DEDICATION</p>
+          <p className={s.eyebrow}>TEAM TRAINING</p>
           <h2>
-            Your next session.
+            Training and matches.
             <br />
-            <em>Your next step.</em>
+            <em>Keep track of attendance.</em>
           </h2>
           <p>
-            A sporting portfolio starts with the work you put in. Stay connected
-            to your team and keep your attendance on record.
+            View your team sessions, check your attendance and request coach
+            verification for sessions you attended.
           </p>
           <Link className={s.yellow} href={attendance}>
-            View my attendance ↗
+            View my attendance <ActionIcon />
           </Link>
         </div>
       </section>
@@ -162,7 +163,7 @@ export default function AthleteOverview() {
           {!data.teams.length && (
             <section className={s.join}>
               <div>
-                <h2>Your team journey starts here.</h2>
+                <h2>You haven’t joined a team yet.</h2>
                 <p>
                   Ask your coach for a team invitation. If you are under 18,
                   your linked parent approves before the coach confirms. Your
@@ -170,7 +171,7 @@ export default function AthleteOverview() {
                 </p>
               </div>
               <Link className={s.outline} href="/dashboard/profile">
-                Check my details ↗
+                Check my details <ActionIcon />
               </Link>
             </section>
           )}
@@ -178,7 +179,9 @@ export default function AthleteOverview() {
             <section className={s.card}>
               <div className={s.sectionTitle}>
                 <h2>Up next</h2>
-                <Link href={attendance}>All sessions ↗</Link>
+                <Link href={attendance}>
+                  All sessions <ActionIcon />
+                </Link>
               </div>
               {next ? (
                 <>
@@ -195,7 +198,7 @@ export default function AthleteOverview() {
                     </strong>
                     <p>{next.venue || "Venue to be confirmed"}</p>
                     <Link className={s.yellow} href={attendance}>
-                      Session & attendance ↗
+                      Session & attendance <ActionIcon />
                     </Link>
                   </div>
                   {upcoming.slice(1, 4).map((e) => (
@@ -208,7 +211,9 @@ export default function AthleteOverview() {
                         <strong>{e.title}</strong>
                         <small>{e.team_name}</small>
                       </span>
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">
+                        <ActionIcon />
+                      </span>
                     </Link>
                   ))}
                 </>
@@ -219,7 +224,9 @@ export default function AthleteOverview() {
                     Sessions scheduled by your coach will appear here. Check
                     your team feed for updates.
                   </p>
-                  <Link href="/dashboard/athlete/feed">Open team feed ↗</Link>
+                  <Link href="/dashboard/athlete/feed">
+                    Open team feed <ActionIcon />
+                  </Link>
                 </div>
               )}
               <p className={s.footnote}>
@@ -230,7 +237,9 @@ export default function AthleteOverview() {
             <section className={s.card}>
               <div className={s.sectionTitle}>
                 <h2>From your team</h2>
-                <Link href="/dashboard/athlete/feed">Open feed ↗</Link>
+                <Link href="/dashboard/athlete/feed">
+                  Open feed <ActionIcon />
+                </Link>
               </div>
               {data.posts.length ? (
                 data.posts.slice(0, 3).map((p) => (
@@ -265,7 +274,9 @@ export default function AthleteOverview() {
             <section className={s.card}>
               <div className={s.sectionTitle}>
                 <h2>Your attendance record</h2>
-                <Link href={attendance}>View record ↗</Link>
+                <Link href={attendance}>
+                  View record <ActionIcon />
+                </Link>
               </div>
               {past.length ? (
                 past
@@ -301,21 +312,30 @@ export default function AthleteOverview() {
               </p>
             </section>
             <section className={`${s.card} ${s.profile}`}>
-              <p className={s.eyebrow}>BUILD YOUR SPORTING PORTFOLIO</p>
-              <h2>Let your dedication show.</h2>
+              <p className={s.eyebrow}>MY PROFILE</p>
+              <h2>Update your sporting profile</h2>
               <p>
                 Keep your details current, add your sports and record the
                 milestones that matter to you.
               </p>
               <div className={s.links}>
                 <Link href="/dashboard/profile">
-                  Update my profile <span>↗</span>
+                  Update my profile{" "}
+                  <span>
+                    <ActionIcon />
+                  </span>
                 </Link>
                 <Link href="/dashboard/profile#sports">
-                  Manage my sports <span>↗</span>
+                  Manage my sports{" "}
+                  <span>
+                    <ActionIcon />
+                  </span>
                 </Link>
                 <Link href="/dashboard/profile#achievement">
-                  My achievements <span>↗</span>
+                  My achievements{" "}
+                  <span>
+                    <ActionIcon />
+                  </span>
                 </Link>
               </div>
             </section>

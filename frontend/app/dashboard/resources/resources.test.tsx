@@ -118,7 +118,7 @@ it("shows an honest empty state and no fabricated resources", async () => {
     next_offset: null,
   });
   render(<ResourceLibrary />);
-  await screen.findByText("Your next edge is on its way.");
+  await screen.findByText("No resources published yet.");
   expect(screen.queryByText("FEATURED RESOURCE")).not.toBeInTheDocument();
 });
 it("keeps upload controls out of unauthorized hands", async () => {

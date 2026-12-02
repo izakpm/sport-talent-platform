@@ -4,6 +4,7 @@ import Link from "next/link";
 import { fetchWithAuth } from "../../lib/api";
 import { Modal } from "../coaches/CoachWorkspace";
 import s from "./badges.module.css";
+import ActionIcon from "@/app/ActionIcon";
 type Badge = {
   id: string;
   kind: "training" | "provincial" | "captain";
@@ -170,12 +171,12 @@ export default function BadgeCollection({
       {!compact && (
         <header className={s.header}>
           <div>
-            <p className={s.eyebrow}>EARNED THROUGH EFFORT</p>
+            <p className={s.eyebrow}>VERIFIED MILESTONES</p>
             <h2>Your badges</h2>
             <p>
               {data
                 ? `${earned.length} earned · Built on verified training and achievements.`
-                : "Your commitment, recognised."}
+                : "Badges earned from verified records."}
             </p>
           </div>
         </header>
@@ -291,7 +292,7 @@ export default function BadgeCollection({
               className={s.firstBadge}
               href="/dashboard/profile#achievement"
             >
-              Your first badge awaits ↗
+              View badges & progress <ActionIcon />
             </Link>
           )}
           {!compact && !data.sporting.length && (
@@ -395,7 +396,7 @@ export default function BadgeCollection({
             </p>
             {compact && (
               <Link href="/dashboard/profile#achievement">
-                All badges & progress ↗
+                All badges & progress <ActionIcon />
               </Link>
             )}
           </div>

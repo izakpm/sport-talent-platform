@@ -4,6 +4,7 @@ import Link from "next/link";
 import InlineVideo from "./InlineVideo";
 import { Resource, topics, formats, actionLabel, durationLabel } from "./api";
 import s from "./resources.module.css";
+import ActionIcon from "@/app/ActionIcon";
 export function Artwork({
   resource,
   className,
@@ -99,7 +100,7 @@ export default function ResourceCard({
         <p>{r.summary || "Add a description before publishing."}</p>
         {(admin || r.format !== "video") && (
           <Link className={s.cta} href={href}>
-            {admin ? "Manage resource" : actionLabel(r)} ↗
+            {admin ? "Manage resource" : actionLabel(r)} <ActionIcon />
           </Link>
         )}
       </div>

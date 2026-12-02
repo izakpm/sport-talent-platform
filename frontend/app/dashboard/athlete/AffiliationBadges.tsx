@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchWithAuth } from "../../lib/api";
 import s from "./overview.module.css";
+import ActionIcon from "@/app/ActionIcon";
 
 type Affiliation = {
   id: string;
@@ -49,7 +50,7 @@ export default function AffiliationBadges() {
         className={s.affiliationPrompt}
         href="/dashboard/profile#affiliations"
       >
-        View schools &amp; clubs ↗
+        View schools &amp; clubs <ActionIcon />
       </Link>
     );
   if (!items) return null;

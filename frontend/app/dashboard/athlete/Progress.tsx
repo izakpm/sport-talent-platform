@@ -16,6 +16,7 @@ import {
   type Result,
 } from "./progress-data";
 import s from "./progress.module.css";
+import ActionIcon from "@/app/ActionIcon";
 const shortDate = (day: string) =>
   new Date(day + "T12:00:00Z").toLocaleDateString("en-ZA", {
     day: "numeric",
@@ -114,11 +115,11 @@ export default function Progress() {
     >
       <div className={s.heading}>
         <div>
-          <p className={s.eyebrow}>YOUR WORK, MADE VISIBLE</p>
-          <h2>Build your momentum.</h2>
+          <p className={s.eyebrow}>TRAINING SUMMARY</p>
+          <h2>Training and performance</h2>
         </div>
         <Link href="/dashboard/athlete/activities#training">
-          Log training ↗
+          Log training <ActionIcon />
         </Link>
       </div>
       {errors.length > 0 && (
@@ -313,7 +314,7 @@ export default function Progress() {
                 <p className={s.empty}>
                   No completed training logged for this {period}.{" "}
                   <Link href="/dashboard/athlete/activities#training">
-                    Add an activity ↗
+                    Add an activity <ActionIcon />
                   </Link>
                 </p>
               )}
@@ -366,7 +367,9 @@ export default function Progress() {
         <article className={s.card}>
           <div className={s.heading}>
             <h3>Your performance</h3>
-            <Link href="/dashboard/profile#metric">Record result ↗</Link>
+            <Link href="/dashboard/profile#metric">
+              Record result <ActionIcon />
+            </Link>
           </div>
           <p className={s.note}>
             Your latest 12 results per metric. Self-reported; compare similar
@@ -492,7 +495,7 @@ export default function Progress() {
                 progress will appear here.
               </p>
               <Link href="/dashboard/profile#metric">
-                Record your first result ↗
+                Record your first result <ActionIcon />
               </Link>
             </div>
           ) : (

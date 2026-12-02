@@ -17,6 +17,7 @@ import {
 } from "./calendar";
 import s from "../../coaches/workspace.module.css";
 import c from "./calendar.module.css";
+import ActionIcon from "@/app/ActionIcon";
 export default function AthleteCalendar({
   readOnly = false,
 }: { readOnly?: boolean } = {}) {
@@ -132,7 +133,7 @@ export default function AthleteCalendar({
       <header className={s.header}>
         <div>
           <p className={c.eyebrow}>MY CALENDAR</p>
-          <h1>Know what’s next.</h1>
+          <h1>My calendar</h1>
           <p className={s.subtitle}>
             Team sessions, match days and your own training plans, together.
           </p>
@@ -148,7 +149,7 @@ export default function AthleteCalendar({
               className={s.secondary}
               href="/dashboard/athlete/activities#attendance"
             >
-              My attendance ↗
+              My attendance <ActionIcon />
             </Link>
           )}
         </div>
@@ -191,7 +192,7 @@ export default function AthleteCalendar({
         </div>
         {next && (
           <button className={s.primary} onClick={() => setSelected(next)}>
-            View details ↗
+            View details <ActionIcon />
           </button>
         )}
       </section>
@@ -312,7 +313,7 @@ export default function AthleteCalendar({
                   automatically. You can plan your own sessions now.
                 </p>
                 <Link className={s.secondary} href="/dashboard/profile">
-                  Check my profile ↗
+                  Check my profile <ActionIcon />
                 </Link>
               </section>
             )}
@@ -598,13 +599,13 @@ export default function AthleteCalendar({
                       className={s.textButton}
                       href="/dashboard/athlete/activities"
                     >
-                      My training log ↗
+                      My training log <ActionIcon />
                     </Link>
                   )}
                 </>
               ) : selected.source !== "invitation" ? (
                 <Link className={s.primary} href="/dashboard/athlete/feed">
-                  Open team feed ↗
+                  Open team feed <ActionIcon />
                 </Link>
               ) : null}
             </div>
@@ -643,7 +644,9 @@ function EventCard({
           {e.timezone === "Africa/Johannesburg" ? "SAST" : e.timezone}
         </small>
       </span>
-      <span aria-hidden="true">↗</span>
+      <span aria-hidden="true">
+        <ActionIcon />
+      </span>
     </button>
   );
 }

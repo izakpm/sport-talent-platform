@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { hub } from "../../team-hub/api";
 import s from "../../coaches/workspace.module.css";
 import c from "./connections.module.css";
+import ActionIcon from "@/app/ActionIcon";
 type Team = { id: string; name: string; age_group: string; sport: string };
 type Person = {
   id: string;
@@ -86,7 +87,7 @@ export default function Connections() {
           </p>
         </div>
         <Link className={s.primary} href="/dashboard/athlete/feed">
-          Open Team Feed ↗
+          Open Team Feed <ActionIcon />
         </Link>
       </header>
       {error && (
@@ -113,7 +114,7 @@ export default function Connections() {
           <section className={c.hero}>
             <div>
               <p className={c.eyebrow}>CONNECTED THROUGH YOUR TEAMS</p>
-              <h2>Your people. Your progress.</h2>
+              <h2>Your coaches and teammates</h2>
               <p>
                 Your connections come from the teams your coach has linked you
                 to on PlayVerified.
@@ -136,14 +137,14 @@ export default function Connections() {
           </section>
           {!data.teams.length ? (
             <section className={c.empty}>
-              <h2>Your team network starts here.</h2>
+              <h2>No team connections yet</h2>
               <p>
                 Ask your coach for a team invitation. Accept it here; if you are
                 under 18, your linked parent approves before your coach
                 confirms. Your coach and linked teammates will then appear here.
               </p>
               <Link href="/dashboard/profile" className={s.secondary}>
-                View my profile ↗
+                View my profile <ActionIcon />
               </Link>
             </section>
           ) : (

@@ -83,7 +83,7 @@ it("filters opponents and preserves source details", async () => {
   expect(screen.getByText("Conflicting sources")).toBeInTheDocument();
   expect(
     screen.getAllByRole("link", {
-      name: "Source: Check-e-Log ↗",
+      name: "Source: Check-e-Log",
       hidden: true,
     })[0],
   ).toHaveAttribute("href", "https://www.checkelog.co.za/");
@@ -166,38 +166,36 @@ it("keeps Teams free of fixture lists and results", async () => {
   ).not.toBeInTheDocument();
   expect(screen.queryByText("U15A vs Nelspruit")).not.toBeInTheDocument();
   expect(screen.queryByText("Recorded results")).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Log ↗" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Log" })).toHaveAttribute(
     "href",
     "/dashboard/schools/logs?team=u15&year=2026",
   );
 });
 it("shows only upcoming fixtures and no recorded scores on Fixtures", async () => {
-  jest
-    .mocked(fetchWithAuth)
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        school,
-        teams: [{ id: "u15", name: "U15A", sport: "Rugby", season: 2099 }],
-        fixtures: [
-          ...fixtures,
-          {
-            ...base,
-            id: "future",
-            match_date: "2099-08-22",
-            home_score: null,
-            away_score: null,
-          },
-          {
-            ...base,
-            id: "scored",
-            match_date: "2099-08-21",
-            home_score: 3,
-            away_score: 0,
-          },
-        ],
-      }),
-    } as any);
+  jest.mocked(fetchWithAuth).mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({
+      school,
+      teams: [{ id: "u15", name: "U15A", sport: "Rugby", season: 2099 }],
+      fixtures: [
+        ...fixtures,
+        {
+          ...base,
+          id: "future",
+          match_date: "2099-08-22",
+          home_score: null,
+          away_score: null,
+        },
+        {
+          ...base,
+          id: "scored",
+          match_date: "2099-08-21",
+          home_score: 3,
+          away_score: 0,
+        },
+      ],
+    }),
+  } as any);
   render(<SchoolWorkspace view="fixtures" />);
   await screen.findByRole("heading", { name: "Montana" });
   expect(screen.getAllByText("U15A vs Nelspruit")).toHaveLength(1);

@@ -7,6 +7,7 @@ import { Modal } from "../coaches/CoachWorkspace";
 import { dayLabel } from "../athlete/calendar/calendar";
 import s from "../coaches/workspace.module.css";
 import m from "../athlete/matches/matches.module.css";
+import ActionIcon from "@/app/ActionIcon";
 const competitionLogos: Record<string, { src: string; alt: string }> = {
   "virseker-noordvaal-2026": {
     src: "/competitions/virseker-noordvaal.png",
@@ -17,7 +18,13 @@ const competitionLogos: Record<string, { src: string; alt: string }> = {
     alt: "AFGRI National Rugby Week",
   },
 };
-function CompetitionLogo({ code, size }: { code?: string | null; size: number }) {
+function CompetitionLogo({
+  code,
+  size,
+}: {
+  code?: string | null;
+  size: number;
+}) {
   const logo = code ? competitionLogos[code] : undefined;
   return logo ? <Image {...logo} width={size} height={size} /> : null;
 }
@@ -241,7 +248,7 @@ export default function MatchesWorkspace({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {e.result.source_label} ↗
+                  {e.result.source_label} <ActionIcon />
                 </a>
               ) : (
                 e.result.source_label
@@ -284,7 +291,7 @@ export default function MatchesWorkspace({
                         rel="noopener noreferrer"
                         className={s.secondary}
                       >
-                        Watch my match video ↗
+                        Watch my match video <ActionIcon />
                       </a>
                     )}
                 </>
@@ -406,7 +413,7 @@ export default function MatchesWorkspace({
               : "/dashboard/athlete/calendar"
           }
         >
-          {coach ? "Schedule a match" : "Open my calendar"} ↗
+          {coach ? "Schedule a match" : "Open my calendar"} <ActionIcon />
         </Link>
       </header>
       {notice && (
@@ -570,7 +577,7 @@ export default function MatchesWorkspace({
                     className={m.nextButton}
                     onClick={() => setSelectedId(next.id)}
                   >
-                    Match details ↗
+                    Match details <ActionIcon />
                   </button>
                 )}
               </div>

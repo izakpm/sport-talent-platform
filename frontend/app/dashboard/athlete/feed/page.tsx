@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { hub, type HubTeam } from "../../team-hub/api";
 import s from "../../coaches/workspace.module.css";
 import f from "./feed.module.css";
+import ActionIcon from "@/app/ActionIcon";
 export type FeedPost = {
   id: string;
   team_id: string;
@@ -91,7 +92,9 @@ function Update({ post }: { post: FeedPost }) {
       {post.category === "cancellation" && (
         <div className={f.footer}>
           <span>Check your calendar before travelling to this session.</span>
-          <Link href="/dashboard/athlete/calendar">Open calendar ↗</Link>
+          <Link href="/dashboard/athlete/calendar">
+            Open calendar <ActionIcon />
+          </Link>
         </div>
       )}
     </article>
@@ -170,13 +173,13 @@ export default function AthleteFeed() {
           </p>
         </div>
         <Link className={s.primary} href="/dashboard/athlete/calendar">
-          Open my calendar ↗
+          Open my calendar <ActionIcon />
         </Link>
       </header>
       <section className={f.hero}>
         <div>
-          <p className={f.eyebrow}>YOUR TEAM, IN THE LOOP</p>
-          <h2>Every update. One place.</h2>
+          <p className={f.eyebrow}>TEAM ANNOUNCEMENTS</p>
+          <h2>Updates from your coaches</h2>
           <p>
             Announcements, training reminders and changes of plan from the
             coaches of your linked teams.
@@ -295,7 +298,7 @@ export default function AthleteFeed() {
           </div>
           {!current.teams.length ? (
             <section className={f.empty}>
-              <h3>Your team updates start here.</h3>
+              <h3>Join a team to see updates</h3>
               <p>
                 Ask your coach to link your registered email to your player
                 record. Their announcements and session changes will then appear
@@ -305,7 +308,7 @@ export default function AthleteFeed() {
                 className={s.secondary}
                 href="/dashboard/athlete/connections"
               >
-                View my connections ↗
+                View my connections <ActionIcon />
               </Link>
             </section>
           ) : !posts.length ? (

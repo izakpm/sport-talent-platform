@@ -1,6 +1,12 @@
-jest.mock("../OrganisationAffiliations", () => ({ __esModule: true, default: () => <section aria-label="Schools and clubs" /> }));
+jest.mock("../OrganisationAffiliations", () => ({
+  __esModule: true,
+  default: () => <section aria-label="Schools and clubs" />,
+}));
 // Account security has its own API and interaction tests.
-jest.mock("../AccountSecurity", () => ({ __esModule: true, default: () => <section aria-label="Account security" /> }));
+jest.mock("../AccountSecurity", () => ({
+  __esModule: true,
+  default: () => <section aria-label="Account security" />,
+}));
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ParentProfile from "./ParentProfile";
 import { fetchWithAuth } from "../../lib/api";
@@ -27,7 +33,7 @@ it("shows the parent account and links child profiles under My children", async 
   expect(await screen.findByLabelText("First name")).toHaveValue("Test");
   expect(screen.getByLabelText("Sign-in email")).toHaveAttribute("readonly");
   expect(
-    screen.getByRole("link", { name: "View children's profiles ↗" }),
+    screen.getByRole("link", { name: "View children's profiles" }),
   ).toHaveAttribute("href", "/dashboard/parents/children/profiles");
   expect(screen.queryByLabelText("Show children")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
@@ -64,12 +70,10 @@ it("saves changed parent fields only and refreshes the sidebar identity", async 
   window.removeEventListener("profile-updated", listener);
 });
 it("retains edits on API failure and supports cancelling back to saved details", async () => {
-  api
-    .mockResolvedValueOnce(ok(user))
-    .mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ message: "Enter a valid phone number." }),
-    });
+  api.mockResolvedValueOnce(ok(user)).mockResolvedValueOnce({
+    ok: false,
+    json: async () => ({ message: "Enter a valid phone number." }),
+  });
   render(<ParentProfile />);
   fireEvent.change(await screen.findByLabelText("Phone number (optional)"), {
     target: { value: "invalid" },

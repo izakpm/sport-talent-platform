@@ -7,6 +7,7 @@ import s from "../coaches/workspace.module.css";
 import p from "./parents.module.css";
 import { teamInviteReturn } from "../../lib/team-invite-return";
 import { family } from "./family-api";
+import ActionIcon from "@/app/ActionIcon";
 export default function Parents() {
   const [pendingInvite, setPendingInvite] = useState<string | null>(null);
   useEffect(() => setPendingInvite(teamInviteReturn()), []);
@@ -96,16 +97,18 @@ export default function Parents() {
     <div className={`${s.workspace} ${p.page}`}>
       <header className={s.header}>
         <div>
-          <p className={s.eyebrow}>YOUR FAMILY. THEIR SPORT.</p>
+          <p className={s.eyebrow}>FAMILY DASHBOARD</p>
           <h1>My children</h1>
-          <p className={s.subtitle}>Be part of their sporting journey.</p>
+          <p className={s.subtitle}>
+            Add your children or link their existing athlete accounts.
+          </p>
         </div>
         <div className={p.actions}>
           <Link
             className={s.secondary}
             href="/dashboard/parents/children/profiles"
           >
-            Children's profiles ↗
+            Children's profiles <ActionIcon />
           </Link>
           <button
             className={s.primary}
@@ -130,7 +133,10 @@ export default function Parents() {
       {pendingInvite && (
         <p className={s.notice}>
           Your team invitation is saved. After adding your child,{" "}
-          <Link href={pendingInvite}>continue the invitation →</Link>.
+          <Link href={pendingInvite}>
+            continue the invitation <ActionIcon />
+          </Link>
+          .
         </p>
       )}
       <section className={p.hero}>
@@ -197,7 +203,7 @@ export default function Parents() {
                       "/dashboard/parents/children/profiles?child=" + child.id
                     }
                   >
-                    View profile ↗
+                    View profile <ActionIcon />
                   </Link>
                 )}
                 {child.mode === "managed" ? (

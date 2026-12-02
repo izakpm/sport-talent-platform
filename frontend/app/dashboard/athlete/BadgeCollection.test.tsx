@@ -70,7 +70,7 @@ it("keeps the overview compact and links to the full collection", async () => {
   expect(screen.getAllByRole("button", { name: /hour club/ })).toHaveLength(2);
   fireEvent.click(badge);
   expect(
-    screen.getByRole("link", { name: "All badges & progress ↗" }),
+    screen.getByRole("link", { name: "All badges & progress" }),
   ).toHaveAttribute("href", "/dashboard/profile#achievement");
   expect(
     screen.queryByRole("button", { name: /Provincial selection/ }),

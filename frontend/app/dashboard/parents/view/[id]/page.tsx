@@ -74,7 +74,7 @@ export default function ChildProgress() {
       <header className={s.header}>
         <div>
           <p className={s.eyebrow}>CONNECTED TO THEIR PROGRESS</p>
-          <h1>{child?.first_name}’s sporting journey</h1>
+          <h1>{child?.first_name}’s sporting profile</h1>
           <p className={s.subtitle}>
             Shared by your athlete. View their progress and plans together.
           </p>

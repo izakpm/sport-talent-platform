@@ -17,7 +17,7 @@ it("shows actionable empty guidance without invented statistics", async () => {
   (hub as jest.Mock).mockResolvedValue([]);
   render(<Overview />);
   expect(
-    await screen.findByText("Your team journey starts here."),
+    await screen.findByText("You haven’t joined a team yet."),
   ).toBeInTheDocument();
   expect(screen.getByText("Welcome back, Izak.")).toBeInTheDocument();
   expect(screen.getAllByText("0")).toHaveLength(4);
@@ -56,7 +56,7 @@ it("excludes cancellations and presents real upcoming sessions and team updates"
   expect(screen.queryByText("Cancelled practice")).not.toBeInTheDocument();
   expect(screen.getByText("Bring boots")).toBeInTheDocument();
   expect(
-    screen.getByRole("link", { name: "Session & attendance ↗" }),
+    screen.getByRole("link", { name: "Session & attendance" }),
   ).toHaveAttribute("href", "/dashboard/athlete/activities#attendance");
 });
 it("does not present a failed request as an empty team or zero attendance", async () => {
@@ -64,7 +64,7 @@ it("does not present a failed request as an empty team or zero attendance", asyn
   render(<Overview />);
   await screen.findByRole("alert");
   expect(
-    screen.queryByText("Your team journey starts here."),
+    screen.queryByText("You haven’t joined a team yet."),
   ).not.toBeInTheDocument();
   expect(screen.queryByText("0")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();

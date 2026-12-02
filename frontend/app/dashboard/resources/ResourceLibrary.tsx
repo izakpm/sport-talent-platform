@@ -12,6 +12,7 @@ import InlineVideo from "./InlineVideo";
 import ResourceCard, { Artwork } from "./ResourceCard";
 import s from "./resources.module.css";
 import w from "../coaches/workspace.module.css";
+import ActionIcon from "@/app/ActionIcon";
 export default function ResourceLibrary({
   admin = false,
   basePath = "/dashboard/athlete/resources",
@@ -124,7 +125,7 @@ export default function ResourceLibrary({
             </p>
             {featured.format !== "video" && (
               <Link className={w.primary} href={`${basePath}/${featured.id}`}>
-                {actionLabel(featured)} ↗
+                {actionLabel(featured)} <ActionIcon />
               </Link>
             )}
           </div>
@@ -228,7 +229,7 @@ export default function ResourceLibrary({
                     ? "No matching resources."
                     : admin
                       ? "Your library starts here."
-                      : "Your next edge is on its way."}
+                      : "No resources published yet."}
                 </h2>
                 <p>
                   {filtered

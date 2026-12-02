@@ -16,6 +16,7 @@ import s from "../workspace.module.css";
 import h from "../../team-hub/hub.module.css";
 import f from "../../athlete/feed/feed.module.css";
 import v from "./verification.module.css";
+import ActionIcon from "@/app/ActionIcon";
 type Pending = {
   event_id: string;
   player_id: string;
@@ -151,18 +152,18 @@ export default function Page() {
       <header className={s.header}>
         <div>
           <p className={s.eyebrow}>COACH VERIFICATION</p>
-          <h1>Recognise the work.</h1>
+          <h1>Verification</h1>
           <p className={s.subtitle}>
             Review athlete achievements, training and team attendance.
           </p>
         </div>
         <Link href="/dashboard/coaches/schedule" className={s.primary}>
-          Open schedule ↗
+          Open schedule <ActionIcon />
         </Link>
       </header>
       <section className={f.hero}>
         <div>
-          <p className={f.eyebrow}>EVERY SESSION COUNTS</p>
+          <p className={f.eyebrow}>ATTENDANCE & ACHIEVEMENTS</p>
           <h2>
             {total === 0
               ? "Your review queue is clear."

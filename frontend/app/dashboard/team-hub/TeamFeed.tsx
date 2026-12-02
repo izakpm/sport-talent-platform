@@ -12,6 +12,7 @@ import {
 import s from "../coaches/workspace.module.css";
 import h from "./hub.module.css";
 import f from "../athlete/feed/feed.module.css";
+import ActionIcon from "@/app/ActionIcon";
 type Post = {
   id: string;
   team_id: string;
@@ -122,8 +123,8 @@ export default function TeamFeed({ coach = false }: { coach?: boolean }) {
       </header>
       <section className={f.hero}>
         <div>
-          <p className={f.eyebrow}>KEEP EVERYONE IN THE LOOP</p>
-          <h2>Set the plan. Share the update.</h2>
+          <p className={f.eyebrow}>TEAM ANNOUNCEMENTS</p>
+          <h2>Announcements and session updates</h2>
           <p>
             Send announcements, kit reminders and session updates to the
             athletes linked to your teams.
@@ -249,7 +250,7 @@ export default function TeamFeed({ coach = false }: { coach?: boolean }) {
               {coach &&
                 (!teams.length ? (
                   <Link className={s.primary} href="/dashboard/coaches/teams">
-                    Create a team ↗
+                    Create a team <ActionIcon />
                   </Link>
                 ) : (
                   <button

@@ -19,6 +19,7 @@ const groups = [
   { id: "club", title: "Clubs" },
 ];
 import s from "./network.module.css";
+import ActionIcon from "@/app/ActionIcon";
 const normalise = (value: string) =>
   value
     .normalize("NFD")
@@ -55,7 +56,7 @@ export default function NetworkDirectory() {
       <div className={s.directoryHeading}>
         <div>
           <p className={s.eyebrow}>OUR COMMUNITY</p>
-          <h2 id="directory-title">Recognise your colours.</h2>
+          <h2 id="directory-title">Schools, universities and clubs</h2>
         </div>
         <p>
           Colour marks an established partnership.
@@ -187,7 +188,7 @@ export default function NetworkDirectory() {
                   </span>
                   {websiteLinks[school.slug] && (
                     <span className={s.visitWebsite} aria-hidden="true">
-                      Visit website ↗
+                      Visit website <ActionIcon />
                     </span>
                   )}
                 </article>
