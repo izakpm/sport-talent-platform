@@ -1,4 +1,4 @@
-import ActionIcon from "@/app/ActionIcon";
+import DisclosureIcon from "@/app/DisclosureIcon";
 import Link from "next/link";
 import {
   type ButtonHTMLAttributes,
@@ -117,7 +117,7 @@ export function ActionLinkList({
           }}
         >
           <span>{item.label}</span>
-          {withArrow ? <ActionIcon /> : null}
+          {withArrow ? <DisclosureIcon /> : null}
         </Link>
       ))}
     </div>

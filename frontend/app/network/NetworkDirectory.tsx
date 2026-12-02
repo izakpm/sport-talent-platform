@@ -19,7 +19,6 @@ const groups = [
   { id: "club", title: "Clubs" },
 ];
 import s from "./network.module.css";
-import ActionIcon from "@/app/ActionIcon";
 const normalise = (value: string) =>
   value
     .normalize("NFD")
@@ -188,7 +187,7 @@ export default function NetworkDirectory() {
                   </span>
                   {websiteLinks[school.slug] && (
                     <span className={s.visitWebsite} aria-hidden="true">
-                      Visit website <ActionIcon />
+                      Visit website
                     </span>
                   )}
                 </article>

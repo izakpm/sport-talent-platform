@@ -4,7 +4,6 @@ import Link from "next/link";
 import { fetchWithAuth } from "../../lib/api";
 import { Modal } from "../coaches/CoachWorkspace";
 import s from "./badges.module.css";
-import ActionIcon from "@/app/ActionIcon";
 type Badge = {
   id: string;
   kind: "training" | "provincial" | "captain";
@@ -292,7 +291,7 @@ export default function BadgeCollection({
               className={s.firstBadge}
               href="/dashboard/profile#achievement"
             >
-              View badges & progress <ActionIcon />
+              View badges & progress
             </Link>
           )}
           {!compact && !data.sporting.length && (
@@ -396,7 +395,7 @@ export default function BadgeCollection({
             </p>
             {compact && (
               <Link href="/dashboard/profile#achievement">
-                All badges & progress <ActionIcon />
+                All badges & progress
               </Link>
             )}
           </div>

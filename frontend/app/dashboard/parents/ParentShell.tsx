@@ -13,7 +13,6 @@ import { getDashboardRoleConfig } from "../core/roles";
 import { dashboardNavIcons } from "../core/nav-icons";
 import s from "../coach-shell.module.css";
 import p from "./parents.module.css";
-import ActionIcon from "@/app/ActionIcon";
 export default function ParentShell({
   children,
   name,
@@ -155,7 +154,7 @@ export default function ParentShell({
               </span>
             </div>
             <Link href="/dashboard/parents/children/profiles">
-              Back to family profiles <ActionIcon />
+              Back to family profiles
             </Link>
           </div>
         )}

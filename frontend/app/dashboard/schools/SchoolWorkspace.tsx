@@ -5,7 +5,6 @@ import Link from "next/link";
 import { fetchWithAuth } from "../../lib/api";
 import s from "./schools.module.css";
 import SchoolOverview from "./SchoolOverview";
-import ActionIcon from "@/app/ActionIcon";
 
 type Team = { id: string; name: string; season: number; sport: string };
 export type Fixture = {
@@ -424,12 +423,12 @@ export default function SchoolWorkspace({
                     <Link
                       href={`/dashboard/schools/fixtures?team=${t.id}&year=${t.season}`}
                     >
-                      Fixtures <ActionIcon />
+                      Fixtures
                     </Link>
                     <Link
                       href={`/dashboard/schools/logs?team=${t.id}&year=${t.season}`}
                     >
-                      Log <ActionIcon />
+                      Log
                     </Link>
                   </div>
                 </article>
@@ -557,11 +556,11 @@ export default function SchoolWorkspace({
                       </p>
                     )}
                     <a href={f.source_url} target="_blank" rel="noreferrer">
-                      Source: {f.source_label} <ActionIcon />
+                      Source: {f.source_label}
                     </a>
                     {f.additional_sources.map((a, i) => (
                       <a key={i} href={a.url} target="_blank" rel="noreferrer">
-                        Also reported by {a.label} <ActionIcon />
+                        Also reported by {a.label}
                       </a>
                     ))}
                   </div>
@@ -599,15 +598,13 @@ export default function SchoolWorkspace({
             Explore the published match results and season records. Competition
             titles are not inferred from a score alone.
           </p>
-          <Link href="/dashboard/schools/logs">
-            View results <ActionIcon />
-          </Link>
+          <Link href="/dashboard/schools/logs">View results</Link>
         </section>
       )}
       <p className={s.muted}>
         School directory:{" "}
         <a href={school.source_url} target="_blank" rel="noreferrer">
-          Directory source <ActionIcon />
+          Directory source
         </a>
       </p>
     </div>

@@ -5,7 +5,6 @@ import { Modal } from "./CoachWorkspace";
 import { todayDate } from "./planning";
 import s from "./workspace.module.css";
 import p from "./portfolio.module.css";
-import ActionIcon from "@/app/ActionIcon";
 export type Kind = "achievements" | "history" | "qualifications";
 type Entry = {
   id: string;
@@ -178,13 +177,7 @@ export default function CoachPortfolio({
       ) : !error && !entries.length ? (
         <section className={s.empty}>
           <div className={s.emptyIcon} aria-hidden="true">
-            {kind === "achievements" ? (
-              "★"
-            ) : kind === "history" ? (
-              <ActionIcon />
-            ) : (
-              "▧"
-            )}
+            {kind === "achievements" ? "★" : kind === "history" ? "◷" : "▧"}
           </div>
           <h2>{copy.empty}</h2>
           <p>{copy.hint}</p>
@@ -202,13 +195,11 @@ export default function CoachPortfolio({
             return (
               <article className={p.card} key={entry.id}>
                 <div className={p.mark} aria-hidden="true">
-                  {kind === "achievements" ? (
-                    "★"
-                  ) : kind === "history" ? (
-                    <ActionIcon />
-                  ) : (
-                    "▧"
-                  )}
+                  {kind === "achievements"
+                    ? "★"
+                    : kind === "history"
+                      ? "◷"
+                      : "▧"}
                 </div>
                 <div className={p.body}>
                   <div className={p.title}>

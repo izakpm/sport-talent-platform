@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { hub } from "../../team-hub/api";
 import s from "../../coaches/workspace.module.css";
 import c from "./connections.module.css";
-import ActionIcon from "@/app/ActionIcon";
 type Team = { id: string; name: string; age_group: string; sport: string };
 type Person = {
   id: string;
@@ -87,7 +86,7 @@ export default function Connections() {
           </p>
         </div>
         <Link className={s.primary} href="/dashboard/athlete/feed">
-          Open Team Feed <ActionIcon />
+          Open Team Feed
         </Link>
       </header>
       {error && (
@@ -144,7 +143,7 @@ export default function Connections() {
                 confirms. Your coach and linked teammates will then appear here.
               </p>
               <Link href="/dashboard/profile" className={s.secondary}>
-                View my profile <ActionIcon />
+                View my profile
               </Link>
             </section>
           ) : (

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { hub, type HubTeam } from "../../team-hub/api";
 import s from "../../coaches/workspace.module.css";
 import f from "./feed.module.css";
-import ActionIcon from "@/app/ActionIcon";
 export type FeedPost = {
   id: string;
   team_id: string;
@@ -92,9 +91,7 @@ function Update({ post }: { post: FeedPost }) {
       {post.category === "cancellation" && (
         <div className={f.footer}>
           <span>Check your calendar before travelling to this session.</span>
-          <Link href="/dashboard/athlete/calendar">
-            Open calendar <ActionIcon />
-          </Link>
+          <Link href="/dashboard/athlete/calendar">Open calendar</Link>
         </div>
       )}
     </article>
@@ -173,7 +170,7 @@ export default function AthleteFeed() {
           </p>
         </div>
         <Link className={s.primary} href="/dashboard/athlete/calendar">
-          Open my calendar <ActionIcon />
+          Open my calendar
         </Link>
       </header>
       <section className={f.hero}>
@@ -308,7 +305,7 @@ export default function AthleteFeed() {
                 className={s.secondary}
                 href="/dashboard/athlete/connections"
               >
-                View my connections <ActionIcon />
+                View my connections
               </Link>
             </section>
           ) : !posts.length ? (

@@ -16,7 +16,6 @@ import s from "../workspace.module.css";
 import h from "../../team-hub/hub.module.css";
 import f from "../../athlete/feed/feed.module.css";
 import v from "./verification.module.css";
-import ActionIcon from "@/app/ActionIcon";
 type Pending = {
   event_id: string;
   player_id: string;
@@ -158,7 +157,7 @@ export default function Page() {
           </p>
         </div>
         <Link href="/dashboard/coaches/schedule" className={s.primary}>
-          Open schedule <ActionIcon />
+          Open schedule
         </Link>
       </header>
       <section className={f.hero}>

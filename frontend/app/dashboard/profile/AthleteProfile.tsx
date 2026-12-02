@@ -15,7 +15,6 @@ import { Modal } from "../coaches/CoachWorkspace";
 import s from "../coaches/workspace.module.css";
 import p from "./coach-profile.module.css";
 import a from "./athlete-profile.module.css";
-import ActionIcon from "@/app/ActionIcon";
 type Entry = {
   id: string;
   kind: "achievement" | "metric";
@@ -283,7 +282,7 @@ export default function AthleteProfile({
           className={s.primary}
           onClick={() => setEditor({ kind: "personal" })}
         >
-          Edit my details <ActionIcon />
+          Edit my details
         </button>
       </section>
       <nav className={a.tabs} aria-label="Profile sections">
@@ -311,7 +310,7 @@ export default function AthleteProfile({
                 className={s.textButton}
                 onClick={() => setEditor({ kind: "personal" })}
               >
-                Edit <ActionIcon />
+                Edit
               </button>
             </div>
             <dl className={p.details}>
@@ -343,7 +342,7 @@ export default function AthleteProfile({
                 className={s.textButton}
                 onClick={() => setEditor({ kind: "personal" })}
               >
-                Edit <ActionIcon />
+                Edit
               </button>
             </div>
             <p className={p.bio}>

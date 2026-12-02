@@ -5,7 +5,6 @@ import Link from "next/link";
 import { fetchWithAuth } from "../lib/api";
 import { childContext, childWorkspacePath } from "../lib/guardian-context";
 import s from "./account-security.module.css";
-import ActionIcon from "@/app/ActionIcon";
 
 type Security = {
   email: string | null;
@@ -138,7 +137,7 @@ export default function AccountSecurity() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Google account <ActionIcon />
+                      Google account
                     </a>
                     .
                   </p>

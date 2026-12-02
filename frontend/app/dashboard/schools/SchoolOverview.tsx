@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Workspace, Fixture } from "./SchoolWorkspace";
 import s from "./schools.module.css";
-import ActionIcon from "@/app/ActionIcon";
 
 const dateLabel = (value: string) =>
   new Date(value + "T12:00:00Z").toLocaleDateString("en-ZA", {
@@ -132,9 +131,7 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>Sport at {school.name}</h2>
-            <Link href="/dashboard/schools/teams">
-              Explore teams <ActionIcon />
-            </Link>
+            <Link href="/dashboard/schools/teams">Explore teams</Link>
           </div>
           {sports.length ? (
             sports.map((sport) => (
@@ -163,9 +160,7 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>The coaching team</h2>
-            <Link href="/dashboard/schools/coaches">
-              View coaches <ActionIcon />
-            </Link>
+            <Link href="/dashboard/schools/coaches">View coaches</Link>
           </div>
           {coaches.length ? (
             <ul className={s.previewList}>
@@ -197,9 +192,7 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>Coming up</h2>
-            <Link href="/dashboard/schools/fixtures">
-              View fixtures <ActionIcon />
-            </Link>
+            <Link href="/dashboard/schools/fixtures">View fixtures</Link>
           </div>
           {upcoming.length ? (
             <ul className={s.previewList}>{upcoming.map(match)}</ul>
@@ -217,9 +210,7 @@ export default function SchoolOverview({ data }: { data: Workspace }) {
         <section className={s.card}>
           <div className={s.sectionHeading}>
             <h2>Latest results</h2>
-            <Link href="/dashboard/schools/logs">
-              View log <ActionIcon />
-            </Link>
+            <Link href="/dashboard/schools/logs">View log</Link>
           </div>
           {results.length ? (
             <>

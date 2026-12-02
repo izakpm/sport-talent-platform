@@ -17,7 +17,7 @@ import {
 } from "./calendar";
 import s from "../../coaches/workspace.module.css";
 import c from "./calendar.module.css";
-import ActionIcon from "@/app/ActionIcon";
+import DisclosureIcon from "@/app/DisclosureIcon";
 export default function AthleteCalendar({
   readOnly = false,
 }: { readOnly?: boolean } = {}) {
@@ -149,7 +149,7 @@ export default function AthleteCalendar({
               className={s.secondary}
               href="/dashboard/athlete/activities#attendance"
             >
-              My attendance <ActionIcon />
+              My attendance
             </Link>
           )}
         </div>
@@ -192,7 +192,7 @@ export default function AthleteCalendar({
         </div>
         {next && (
           <button className={s.primary} onClick={() => setSelected(next)}>
-            View details <ActionIcon />
+            View details
           </button>
         )}
       </section>
@@ -313,7 +313,7 @@ export default function AthleteCalendar({
                   automatically. You can plan your own sessions now.
                 </p>
                 <Link className={s.secondary} href="/dashboard/profile">
-                  Check my profile <ActionIcon />
+                  Check my profile
                 </Link>
               </section>
             )}
@@ -599,13 +599,13 @@ export default function AthleteCalendar({
                       className={s.textButton}
                       href="/dashboard/athlete/activities"
                     >
-                      My training log <ActionIcon />
+                      My training log
                     </Link>
                   )}
                 </>
               ) : selected.source !== "invitation" ? (
                 <Link className={s.primary} href="/dashboard/athlete/feed">
-                  Open team feed <ActionIcon />
+                  Open team feed
                 </Link>
               ) : null}
             </div>
@@ -645,7 +645,7 @@ function EventCard({
         </small>
       </span>
       <span aria-hidden="true">
-        <ActionIcon />
+        <DisclosureIcon />
       </span>
     </button>
   );

@@ -12,7 +12,6 @@ import {
 import s from "../coaches/workspace.module.css";
 import h from "./hub.module.css";
 import f from "../athlete/feed/feed.module.css";
-import ActionIcon from "@/app/ActionIcon";
 type Post = {
   id: string;
   team_id: string;
@@ -250,7 +249,7 @@ export default function TeamFeed({ coach = false }: { coach?: boolean }) {
               {coach &&
                 (!teams.length ? (
                   <Link className={s.primary} href="/dashboard/coaches/teams">
-                    Create a team <ActionIcon />
+                    Create a team
                   </Link>
                 ) : (
                   <button

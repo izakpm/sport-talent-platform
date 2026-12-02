@@ -26,7 +26,7 @@ import {
 import styles from "./workspace.module.css";
 import SessionAttendance from "../team-hub/SessionAttendance";
 import hubStyles from "../team-hub/hub.module.css";
-import ActionIcon from "@/app/ActionIcon";
+import DisclosureIcon from "@/app/DisclosureIcon";
 
 type Mode = "overview" | "teams" | "schedule";
 const typeOf = (kind: string) =>
@@ -230,7 +230,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
               <small>{typeOf(session.kind).label}</small>
             </span>
             <span aria-hidden="true">
-              <ActionIcon />
+              <DisclosureIcon />
             </span>
           </>
         )}
@@ -353,10 +353,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                       >
                         {teams.length
                           ? "Plan this month"
-                          : "Create your first team"}{" "}
-                        <span>
-                          <ActionIcon />
-                        </span>
+                          : "Create your first team"}
                       </Link>
                     </div>
                   </section>
@@ -398,16 +395,14 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                     <p className={styles.eyebrow}>UPCOMING SESSIONS</p>
                     <h2>Coming up this month</h2>
                   </div>
-                  <Link href="/dashboard/coaches/schedule">
-                    View schedule <ActionIcon />
-                  </Link>
+                  <Link href="/dashboard/coaches/schedule">View schedule</Link>
                 </div>
                 {upcoming.length ? (
                   agenda(upcoming)
                 ) : (
                   <div className={styles.empty}>
-                    <span className={styles.emptyIcon}>
-                      <ActionIcon />
+                    <span className={styles.emptyIcon} aria-hidden="true">
+                      ▦
                     </span>
                     <h3>No sessions scheduled yet.</h3>
                     <p>
@@ -489,7 +484,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                                 onClick={() => setTeamEditor(team)}
                                 aria-label={`Edit ${team.name}`}
                               >
-                                Edit <ActionIcon />
+                                Edit
                               </button>
                             </div>
                             <span className={styles.teamSport}>
@@ -512,13 +507,13 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                               className={styles.primary}
                               href={`/dashboard/coaches/teams/${team.id}`}
                             >
-                              Manage players <ActionIcon />
+                              Manage players
                             </Link>
                             <Link
                               className={styles.teamLink}
                               href={`/dashboard/coaches/schedule?team=${team.id}`}
                             >
-                              Open team schedule <ActionIcon />
+                              Open team schedule
                             </Link>
                           </article>
                         );

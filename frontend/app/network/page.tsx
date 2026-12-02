@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import PublicHeader from "../PublicHeader";
 import PublicFooter from "../PublicFooter";
 import NetworkDirectory from "./NetworkDirectory";
-import ActionIcon from "@/app/ActionIcon";
 import s from "./network.module.css";
 
 export const metadata: Metadata = {
@@ -35,7 +34,7 @@ export default function NetworkPage() {
               href="mailto:info@bulperd.com?subject=PlayVerified%20partnership"
               className={s.cta}
             >
-              Partner with PlayVerified <ActionIcon />
+              Partner with PlayVerified
             </a>
           </div>
         </section>
@@ -57,7 +56,7 @@ export default function NetworkPage() {
             href="mailto:info@bulperd.com?subject=PlayVerified%20partnership"
             className={s.cta}
           >
-            Let’s talk <ActionIcon />
+            Let’s talk
           </a>
         </section>
       </main>

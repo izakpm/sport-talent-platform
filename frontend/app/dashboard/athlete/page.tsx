@@ -12,7 +12,7 @@ import s from "./overview.module.css";
 import Progress from "./Progress";
 import BadgeCollection from "./BadgeCollection";
 import AffiliationBadges from "./AffiliationBadges";
-import ActionIcon from "@/app/ActionIcon";
+import DisclosureIcon from "@/app/DisclosureIcon";
 type Post = {
   id: string;
   title: string;
@@ -105,7 +105,7 @@ export default function AthleteOverview() {
         </div>
         <div className={s.headerActions}>
           <Link className={s.outline} href="/dashboard/profile">
-            My sporting profile <ActionIcon />
+            My sporting profile
           </Link>
           <BadgeCollection compact />
         </div>
@@ -130,7 +130,7 @@ export default function AthleteOverview() {
             verification for sessions you attended.
           </p>
           <Link className={s.yellow} href={attendance}>
-            View my attendance <ActionIcon />
+            View my attendance
           </Link>
         </div>
       </section>
@@ -171,7 +171,7 @@ export default function AthleteOverview() {
                 </p>
               </div>
               <Link className={s.outline} href="/dashboard/profile">
-                Check my details <ActionIcon />
+                Check my details
               </Link>
             </section>
           )}
@@ -179,9 +179,7 @@ export default function AthleteOverview() {
             <section className={s.card}>
               <div className={s.sectionTitle}>
                 <h2>Up next</h2>
-                <Link href={attendance}>
-                  All sessions <ActionIcon />
-                </Link>
+                <Link href={attendance}>All sessions</Link>
               </div>
               {next ? (
                 <>
@@ -198,7 +196,7 @@ export default function AthleteOverview() {
                     </strong>
                     <p>{next.venue || "Venue to be confirmed"}</p>
                     <Link className={s.yellow} href={attendance}>
-                      Session & attendance <ActionIcon />
+                      Session & attendance
                     </Link>
                   </div>
                   {upcoming.slice(1, 4).map((e) => (
@@ -212,7 +210,7 @@ export default function AthleteOverview() {
                         <small>{e.team_name}</small>
                       </span>
                       <span aria-hidden="true">
-                        <ActionIcon />
+                        <DisclosureIcon />
                       </span>
                     </Link>
                   ))}
@@ -224,9 +222,7 @@ export default function AthleteOverview() {
                     Sessions scheduled by your coach will appear here. Check
                     your team feed for updates.
                   </p>
-                  <Link href="/dashboard/athlete/feed">
-                    Open team feed <ActionIcon />
-                  </Link>
+                  <Link href="/dashboard/athlete/feed">Open team feed</Link>
                 </div>
               )}
               <p className={s.footnote}>
@@ -237,9 +233,7 @@ export default function AthleteOverview() {
             <section className={s.card}>
               <div className={s.sectionTitle}>
                 <h2>From your team</h2>
-                <Link href="/dashboard/athlete/feed">
-                  Open feed <ActionIcon />
-                </Link>
+                <Link href="/dashboard/athlete/feed">Open feed</Link>
               </div>
               {data.posts.length ? (
                 data.posts.slice(0, 3).map((p) => (
@@ -274,9 +268,7 @@ export default function AthleteOverview() {
             <section className={s.card}>
               <div className={s.sectionTitle}>
                 <h2>Your attendance record</h2>
-                <Link href={attendance}>
-                  View record <ActionIcon />
-                </Link>
+                <Link href={attendance}>View record</Link>
               </div>
               {past.length ? (
                 past
@@ -319,23 +311,10 @@ export default function AthleteOverview() {
                 milestones that matter to you.
               </p>
               <div className={s.links}>
-                <Link href="/dashboard/profile">
-                  Update my profile{" "}
-                  <span>
-                    <ActionIcon />
-                  </span>
-                </Link>
-                <Link href="/dashboard/profile#sports">
-                  Manage my sports{" "}
-                  <span>
-                    <ActionIcon />
-                  </span>
-                </Link>
+                <Link href="/dashboard/profile">Update my profile</Link>
+                <Link href="/dashboard/profile#sports">Manage my sports</Link>
                 <Link href="/dashboard/profile#achievement">
-                  My achievements{" "}
-                  <span>
-                    <ActionIcon />
-                  </span>
+                  My achievements
                 </Link>
               </div>
             </section>
