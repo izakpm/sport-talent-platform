@@ -393,8 +393,12 @@ export default function CoachProfile() {
           }}
         />
       )}
-      <OrganisationAffiliations />
-      <AccountSecurity />
+      {tab === "details" && (
+        <>
+          <OrganisationAffiliations />
+          <AccountSecurity />
+        </>
+      )}
     </div>
   );
 }
