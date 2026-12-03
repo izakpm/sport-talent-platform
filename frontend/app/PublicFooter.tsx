@@ -25,6 +25,7 @@ export default function PublicFooter() {
           </Link>
           <Link href="/privacy">Privacy policy</Link>
           <Link href="/network">Our Network</Link>
+          <Link href="/partners">Partners</Link>
           <a href="mailto:info@bulperd.com">Contact us</a>
         </nav>
       </div>

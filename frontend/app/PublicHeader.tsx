@@ -15,6 +15,7 @@ export default function PublicHeader() {
         </Link>
         <nav aria-label="Main navigation" className={styles.publicNavigation}>
           <Link href="/network">Our Network</Link>
+          <Link href="/partners">Partners</Link>
         </nav>
         <div className={styles.navActions}>
           <Link scroll={false} className={styles.loginLink} href="/login">
