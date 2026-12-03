@@ -46,6 +46,41 @@
   object-position: 64% center;
   z-index: -3;
 }
+.heroSlides {
+  position: absolute;
+  inset: 108px 0 0;
+  z-index: -3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.heroSlide {
+  z-index: auto;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
+}
+.heroSlideActive {
+  opacity: 1;
+}
+.heroPause {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+  background: #0b1f2e99;
+  color: white;
+  cursor: pointer;
+}
+.heroPause:hover {
+  background: #0b1f2e;
+  border-color: #ffca05;
+}
 .shade {
   position: absolute;
   inset: 0;
@@ -562,6 +597,14 @@
   .opening {
     margin-top: -80px;
     padding-top: 80px;
+  }
+  .heroSlides {
+    top: 80px;
+  }
+  .heroPause {
+    top: 96px;
+    right: 20px;
+    bottom: auto;
   }
   .page section[id] {
     scroll-margin-top: 100px;

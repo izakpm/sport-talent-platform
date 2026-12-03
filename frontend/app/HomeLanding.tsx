@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import HeroBackground from "./HeroBackground";
 import PublicHeader from "./PublicHeader";
 import PublicFooter from "./PublicFooter";
 import CoachShowcase from "./CoachShowcase";
@@ -36,14 +37,7 @@ export default function Home() {
       <PublicHeader />
       <main id="main-content">
         <div className={styles.opening}>
-          <Image
-            className={styles.heroImage}
-            src="/register-bg.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            preload
-          />
+          <HeroBackground />
           <div className={styles.shade} />
           <section className={styles.hero} aria-labelledby="home-title">
             <div className={styles.heroCopy}>
