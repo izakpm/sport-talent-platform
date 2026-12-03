@@ -33,7 +33,7 @@ module.exports = async function importSchoolDemos(db, plan, password) {
     for(const t of plan.teams){
       const org=schools.get(t.school);if(!org)throw Error('Unmapped school: '+t.school);
       const r=await db.query(`INSERT INTO school_competition_teams(organisation_id,name,season,source_url) VALUES($1,$2,$3,$4)
-        ON CONFLICT(organisation_id,name,season) DO UPDATE SET source_url=school_competition_teams.source_url RETURNING id`,[org,t.name,t.season,t.source_url]);
+        ON CONFLICT(organisation_id,name,season,sport) DO UPDATE SET source_url=school_competition_teams.source_url RETURNING id`,[org,t.name,t.season,t.source_url]);
       teams.set(t.key,r.rows[0].id);
     }
     const fixtures=plan.fixtures.map(f=>{

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ParentShell from "./parents/ParentShell";
+import CompetitionNavigation from "./competitions/CompetitionNavigation";
 import { dashboardNavIcons } from "./core/nav-icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -215,6 +216,7 @@ export default function DashboardLayout({
                 <span>Manage resources</span>
               </Link>
             )}
+            <CompetitionNavigation />
           </nav>
           <div className={coach.account}>
             <span className={coach.avatar}>

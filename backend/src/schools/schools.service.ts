@@ -111,7 +111,8 @@ export class SchoolsService {
       f.venue,f.round,f.decision_note,f.source_url,f.source_label,f.additional_sources,
       h.id AS home_team_id,h.name AS home_team,ho.id AS home_school_id,ho.name AS home_school,
       a.id AS away_team_id,a.name AS away_team,ao.id AS away_school_id,ao.name AS away_school
-      FROM school_competition_fixtures f
+      FROM (SELECT (jsonb_populate_record(NULL::school_competition_fixtures,published_data)).*
+        FROM school_competition_fixtures WHERE published_data IS NOT NULL) f
       JOIN school_competition_teams h ON h.id=f.home_team_id JOIN organisations ho ON ho.id=h.organisation_id
       JOIN school_competition_teams a ON a.id=f.away_team_id JOIN organisations ao ON ao.id=a.organisation_id
       WHERE h.organisation_id=$1 OR a.organisation_id=$1 ORDER BY f.match_date DESC,h.name,f.id`,

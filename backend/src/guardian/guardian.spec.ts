@@ -9,6 +9,21 @@ const req = (method = 'GET', path = '/athlete-profile') => ({
   headers: { 'x-athlete-id': child },
 });
 describe('guardian authorization boundaries', () => {
+  it('keeps competition access in the parent identity, never the child identity', async () => {
+    const result = await guardianContext(
+      {} as any,
+      { headers: {}, method: 'GET', path: '/competitions/catalog' },
+      payload,
+    );
+    expect(result.userId).toBe(parent);
+    await expect(
+      guardianContext(
+        {} as any,
+        req('POST', '/competitions/admin/fixtures'),
+        payload,
+      ),
+    ).rejects.toThrow();
+  });
   it('allows parent library reads without child context but denies publishing', async () => {
     for (const path of ['/resources', '/resources/' + child]) {
       expect(

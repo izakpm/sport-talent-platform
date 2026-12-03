@@ -97,8 +97,6 @@ const roleConfigs: Record<DashboardRole, DashboardRoleConfig> = {
           { name: "Profile", href: "/dashboard/schools/profile" },
           { name: "Coaches", href: "/dashboard/schools/coaches" },
           { name: "Teams", href: "/dashboard/schools/teams" },
-          { name: "Fixtures", href: "/dashboard/schools/fixtures" },
-          { name: "Log", href: "/dashboard/schools/logs" },
           { name: "Achievements", href: "/dashboard/schools/achievements" },
         ],
       },

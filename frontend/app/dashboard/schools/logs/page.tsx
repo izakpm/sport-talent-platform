@@ -1,4 +1,2 @@
-import SchoolWorkspace from "../SchoolWorkspace";
-export default function Page() {
-  return <SchoolWorkspace view="logs" />;
-}
+import {redirect} from 'next/navigation';
+export default function Page(){redirect('/dashboard/logs');}

@@ -26,6 +26,7 @@ import { DiscoveryModule } from './discovery/discovery.module';
 import { HealthController } from './health.controller';
 import { PlanningModule } from './coach-planning/planning.module';
 import { SchoolsModule } from './schools/schools.module';
+import { CompetitionsModule } from './competitions/competitions.module';
 
 @Module({
   imports: [
@@ -82,6 +83,7 @@ import { SchoolsModule } from './schools/schools.module';
     AuthModule,
     PlanningModule,
     SchoolsModule,
+    CompetitionsModule,
     PortfolioModule,
     CoachProfileModule,
     HubModule,

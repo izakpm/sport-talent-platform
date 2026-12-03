@@ -13,6 +13,7 @@ import { getDashboardRoleConfig } from "../core/roles";
 import { dashboardNavIcons } from "../core/nav-icons";
 import s from "../coach-shell.module.css";
 import p from "./parents.module.css";
+import CompetitionNavigation from "../competitions/CompetitionNavigation";
 export default function ParentShell({
   children,
   name,
@@ -114,6 +115,7 @@ export default function ParentShell({
               <span>{item.name}</span>
             </Link>
           ))}
+          <CompetitionNavigation />
         </nav>
         <div className={s.account}>
           <span className={s.avatar}>

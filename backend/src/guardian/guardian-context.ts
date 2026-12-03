@@ -11,6 +11,7 @@ export async function guardianContext(db: DataSource, req: any, payload: any) {
       !['/auth/me', '/auth/security', '/auth/change-password'].includes(path) &&
       path !== `/users/${payload.sub}` &&
       path !== '/resources/capabilities' &&
+      !/^\/competitions(?:\/|$)/.test(path) &&
       !/^\/affiliations(?:$|\/organisations$|\/[0-9a-f-]{36}\/end$)/i.test(
         path,
       ) &&
