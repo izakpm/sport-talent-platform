@@ -4,7 +4,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./home.module.css";
 
-const slides = Array.from({ length: 8 }, (_, i) => `/home-hero/rugby-${i + 1}.webp`);
+const slides = Array.from({ length: 8 }, (_, i) => [
+  `/home-hero/rugby-${i + 1}.webp`,
+  `/home-hero/hockey-${i + 1}.webp`,
+]).flat();
 
 export default function HeroBackground() {
   const [active, setActive] = useState(0);
