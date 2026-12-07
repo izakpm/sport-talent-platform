@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ParentShell from "./parents/ParentShell";
 import NotificationBell from "./NotificationBell";
+import SidebarNavigation from "./SidebarNavigation";
 import CompetitionNavigation from "./competitions/CompetitionNavigation";
 import { dashboardNavIcons } from "./core/nav-icons";
 import { usePathname, useRouter } from "next/navigation";
@@ -178,9 +179,9 @@ export default function DashboardLayout({
                 ? "COACH WORKSPACE"
                 : "ATHLETE WORKSPACE"}
           </p>
-          <nav
+          <SidebarNavigation
             className={coach.nav}
-            aria-label={`${roleConfig.roleLabel} navigation`}
+            label={`${roleConfig.roleLabel} navigation`}
           >
             {roleConfig.navGroups
               .flatMap((group) => group.items)
@@ -218,7 +219,7 @@ export default function DashboardLayout({
               </Link>
             )}
             <CompetitionNavigation />
-          </nav>
+          </SidebarNavigation>
           <div className={coach.account}>
             <span className={coach.avatar}>
               {userPhoto ? (

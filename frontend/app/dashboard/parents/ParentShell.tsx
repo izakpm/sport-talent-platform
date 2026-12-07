@@ -15,6 +15,7 @@ import s from "../coach-shell.module.css";
 import p from "./parents.module.css";
 import CompetitionNavigation from "../competitions/CompetitionNavigation";
 import NotificationBell from "../NotificationBell";
+import SidebarNavigation from "../SidebarNavigation";
 export default function ParentShell({
   children,
   name,
@@ -96,9 +97,9 @@ export default function ParentShell({
           />
         </Link>
         <p className={s.label}>PARENT WORKSPACE</p>
-        <nav
+        <SidebarNavigation
           className={`${s.nav} ${p.parentNav}`}
-          aria-label="Parent navigation"
+          label="Parent navigation"
         >
           {items.map((item) => (
             <Link
@@ -117,7 +118,7 @@ export default function ParentShell({
             </Link>
           ))}
           <CompetitionNavigation />
-        </nav>
+        </SidebarNavigation>
         <div className={s.account}>
           <span className={s.avatar}>
             {photo ? (
