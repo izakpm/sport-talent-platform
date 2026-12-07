@@ -44,7 +44,23 @@ export class TeamInvitationsService {
     if (!t) throw new NotFoundException('Team not found.');
     return t;
   }
-  async create(id: string, team: string) {
+  async connections(id: string) {
+    await this.authorize(id, 'COACH');
+    const athletes = await this.db.query(
+      `SELECT u.id,u.first_name,u.last_name,
+      jsonb_agg(DISTINCT jsonb_build_object('id',t.id,'name',t.name,'sport',t.sport)) teams
+      FROM coach_player_accounts a JOIN coach_team_players p ON p.id=a.player_id AND p.team_id=a.team_id
+      JOIN coach_teams t ON t.id=a.team_id JOIN users u ON u.id=a.user_id
+      WHERE t.coach_id=$1 AND t.archived_at IS NULL AND p.status='active'
+      AND u.role='ATHLETE' AND u.status IS DISTINCT FROM 'SUSPENDED'
+      GROUP BY u.id ORDER BY u.last_name,u.first_name`,
+      [id],
+    );
+    return { athletes };
+  }
+  async create(id: string, team: string, athleteId?: string) {
+    if (athleteId !== undefined && !uuid.test(athleteId))
+      throw new BadRequestException('Choose a connected athlete.');
     return this.db.transaction(async (tx) => {
       await this.authorize(id, 'COACH', tx);
       const owned = await this.ownedTeam(id, team, tx);
@@ -52,6 +68,31 @@ export class TeamInvitationsService {
         throw new ConflictException(
           'This team is archived. Restore it before inviting or confirming players.',
         );
+      if (athleteId) {
+        const [connected] = await tx.query(
+          `SELECT u.id FROM coach_player_accounts a
+          JOIN coach_team_players p ON p.id=a.player_id AND p.team_id=a.team_id
+          JOIN coach_teams t ON t.id=a.team_id JOIN users u ON u.id=a.user_id
+          WHERE t.coach_id=$1 AND a.user_id=$2 AND t.archived_at IS NULL
+          AND p.status='active' AND u.role='ATHLETE' AND u.status IS DISTINCT FROM 'SUSPENDED'
+          LIMIT 1`,
+          [id, athleteId],
+        );
+        if (!connected)
+          throw new ForbiddenException(
+            'Choose an athlete already connected to your active teams.',
+          );
+        const [existing] = await tx.query(
+          `SELECT 1 FROM coach_player_accounts WHERE team_id=$1 AND user_id=$2
+          UNION ALL SELECT 1 FROM team_invitations WHERE team_id=$1 AND child_id=$2
+          AND status IN ('open','pending','awaiting_parent') AND expires_at>now()`,
+          [team, athleteId],
+        );
+        if (existing)
+          throw new ConflictException(
+            'This athlete is already on the team or has an outstanding invitation.',
+          );
+      }
       const [{ count }] = await tx.query(
         "SELECT count(*) FROM team_invitations WHERE team_id=$1 AND created_at>now()-interval '1 day'",
         [team],
@@ -62,8 +103,8 @@ export class TeamInvitationsService {
         );
       const token = randomBytes(32).toString('base64url');
       const [invite] = await tx.query(
-        'INSERT INTO team_invitations(team_id,coach_id,token_hash) VALUES($1,$2,$3) RETURNING id,expires_at',
-        [team, id, invitationHash(token)],
+        'INSERT INTO team_invitations(team_id,coach_id,token_hash,child_id) VALUES($1,$2,$3,$4) RETURNING id,expires_at',
+        [team, id, invitationHash(token), athleteId || null],
       );
       return { ...invite, token };
     });
@@ -155,6 +196,10 @@ export class TeamInvitationsService {
       if (!team)
         throw new NotFoundException('This invitation is no longer available.');
       await this.managed(tx, id, body.child_id);
+      if (i.child_id && i.child_id !== body.child_id)
+        throw new ForbiddenException(
+          'This invitation is for a different athlete.',
+        );
       const [existing] = await tx.query(
         `SELECT 1 FROM coach_player_accounts WHERE team_id=$1 AND user_id=$2 UNION ALL SELECT 1 FROM team_invitations WHERE team_id=$1 AND child_id=$2 AND status IN ('pending','awaiting_parent') AND expires_at>now()`,
         [i.team_id, body.child_id],
@@ -177,7 +222,11 @@ export class TeamInvitationsService {
       throw new BadRequestException('Choose a roster player.');
     return this.db.transaction(async (tx) => {
       await this.authorize(id, 'COACH', tx);
-      await this.ownedTeam(id, team, tx);
+      const owned = await this.ownedTeam(id, team, tx);
+      if (owned.archived_at && body.status === 'confirmed')
+        throw new ConflictException(
+          'Restore this archived team before confirming players.',
+        );
       const [i] = await tx.query(
         'SELECT * FROM team_invitations WHERE id=$1 AND team_id=$2 AND coach_id=$3 FOR UPDATE',
         [invite, team, id],
@@ -285,6 +334,10 @@ export class TeamInvitationsService {
       )
         throw new ConflictException('This invitation is no longer available.');
       await this.authorize(i.coach_id, 'COACH', tx);
+      if (i.child_id && i.child_id !== id)
+        throw new ForbiddenException(
+          'This invitation is for a different athlete.',
+        );
       const [team] = await tx.query(
         'SELECT id FROM coach_teams WHERE id=$1 AND coach_id=$2 AND archived_at IS NULL FOR UPDATE',
         [i.team_id, i.coach_id],

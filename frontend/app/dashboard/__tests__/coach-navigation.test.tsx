@@ -4,7 +4,7 @@ import Achievements from "../coaches/achievements/page";
 import Qualifications from "../coaches/qualifications/page";
 import { redirect } from "next/navigation";
 jest.mock("next/navigation", () => ({ redirect: jest.fn() }));
-it("has the seven coach destinations in the agreed order", () => {
+it("includes coach connections alongside the existing destinations", () => {
   expect(
     getDashboardRoleConfig("COACH").navGroups.flatMap((g) => g.items),
   ).toEqual([
@@ -14,6 +14,7 @@ it("has the seven coach destinations in the agreed order", () => {
     { name: "Schedule", href: "/dashboard/coaches/schedule" },
     { name: "Matches", href: "/dashboard/coaches/matches" },
     { name: "Team Feed", href: "/dashboard/coaches/feed" },
+    { name: "Connections", href: "/dashboard/coaches/connections" },
     { name: "Verification", href: "/dashboard/coaches/verification" },
   ]);
 });

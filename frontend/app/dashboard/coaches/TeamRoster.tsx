@@ -9,6 +9,7 @@ import styles from "./workspace.module.css";
 import TeamInvitations from "../parents/TeamInvitations";
 import PlayerAccount from "../team-hub/PlayerAccount";
 import roster from "./roster.module.css";
+import ConnectedPlayerPicker from "./ConnectedPlayerPicker";
 
 export type Player = {
   id: string;
@@ -35,6 +36,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
   const [removing, setRemoving] = useState<Player | null>(null);
   const [accountPlayer, setAccountPlayer] = useState<Player | null>(null);
   const [notice, setNotice] = useState("");
+  const [manualEntry, setManualEntry] = useState(false);
   useEffect(() => {
     let current = true;
     setLoading(true);
@@ -310,14 +312,30 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
           }}
         />
       )}
-      {editor && (
+      {editor === "new" && !manualEntry && (
+        <ConnectedPlayerPicker
+          teamId={teamId}
+          close={() => {
+            setEditor(null);
+            setRetry((value) => value + 1);
+          }}
+          manual={() => setManualEntry(true)}
+        />
+      )}
+      {editor && (editor !== "new" || manualEntry) && (
         <PlayerEditor
           key={editor === "new" ? "new" : editor.id}
           teamId={teamId}
           sport={team?.sport || ""}
           player={editor === "new" ? undefined : editor}
-          close={() => setEditor(null)}
-          saved={saved}
+          close={() => {
+            setEditor(null);
+            setManualEntry(false);
+          }}
+          saved={(player) => {
+            saved(player);
+            setManualEntry(false);
+          }}
         />
       )}
       {removing && (

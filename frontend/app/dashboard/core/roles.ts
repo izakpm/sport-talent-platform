@@ -80,6 +80,7 @@ const roleConfigs: Record<DashboardRole, DashboardRoleConfig> = {
           { name: "Schedule", href: "/dashboard/coaches/schedule" },
           { name: "Matches", href: "/dashboard/coaches/matches" },
           { name: "Team Feed", href: "/dashboard/coaches/feed" },
+          { name: "Connections", href: "/dashboard/coaches/connections" },
           { name: "Verification", href: "/dashboard/coaches/verification" },
         ],
       },

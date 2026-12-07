@@ -29,11 +29,17 @@ export class GuardianController {
   @Patch('profile') updateProfile(@Req() r: any, @Body() body: any) {
     return this.service.updateProfile(r.user.userId, body);
   }
+  @Get('coach-connections')
+  @Header('Cache-Control', 'private, no-store')
+  coachConnections(@Req() r: any) {
+    return this.invites.connections(r.user.userId);
+  }
   @Post('team-invites/teams/:team') createInvite(
     @Req() r: any,
     @Param('team', ParseUUIDPipe) team: string,
+    @Body() body: any,
   ) {
-    return this.invites.create(r.user.userId, team);
+    return this.invites.create(r.user.userId, team, body?.athlete_id);
   }
   @Get('team-invites/teams/:team')
   @Header('Cache-Control', 'private, no-store')
