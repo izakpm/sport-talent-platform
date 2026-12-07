@@ -41,10 +41,12 @@ export default function TeamInvitations({
   onConfirmed,
   childId,
   athlete = false,
+  approvalsOnly = false,
 }: {
   teamId?: string;
   childId?: string;
   athlete?: boolean;
+  approvalsOnly?: boolean;
   teamName?: string;
   players?: Player[];
   onConfirmed?: () => void;
@@ -90,9 +92,11 @@ export default function TeamInvitations({
         });
     void load();
     const timer = setInterval(load, 60000);
+    window.addEventListener("workspace-updated", load);
     return () => {
       live = false;
       clearInterval(timer);
+      window.removeEventListener("workspace-updated", load);
     };
   }, [path, retry, teamId, delegated]);
   async function create() {
@@ -151,15 +155,22 @@ export default function TeamInvitations({
       setBusy(false);
     }
   }
-  const visibleItems = childId
-    ? items.filter((i) => i.child_id === childId)
-    : items;
+  const visibleItems = items.filter(
+    (i) =>
+      (!childId || i.child_id === childId) &&
+      (!approvalsOnly || i.status === "awaiting_parent"),
+  );
   if (delegated) return null;
+  if (approvalsOnly && !loading && !error && !visibleItems.length) return null;
   return (
-    <section className={p.card} aria-label="Team invitations">
+    <section
+      id="team-approvals"
+      className={p.card}
+      aria-label="Team invitations"
+    >
       <div className={p.sectionHeading}>
         <h2>
-          Team invitations
+          {approvalsOnly ? "Needs your approval" : "Team invitations"}
           {visibleItems.some((i) =>
             ["pending", "awaiting_parent", "approval_invalid"].includes(
               i.status,

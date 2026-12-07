@@ -35,5 +35,13 @@ export const fetchWithAuth = async (url: string, options: any = {}) => {
     return;
   }
 
+  if (
+    res.ok &&
+    options.method &&
+    !["GET", "HEAD"].includes(options.method.toUpperCase())
+  ) {
+    window.dispatchEvent(new Event("workspace-updated"));
+  }
+
   return res;
 };

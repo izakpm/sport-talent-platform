@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ParentShell from "./parents/ParentShell";
+import NotificationBell from "./NotificationBell";
 import CompetitionNavigation from "./competitions/CompetitionNavigation";
 import { dashboardNavIcons } from "./core/nav-icons";
 import { usePathname, useRouter } from "next/navigation";
@@ -243,6 +244,7 @@ export default function DashboardLayout({
           </button>
         </aside>
         <main id="coach-content" className={coach.main}>
+          <NotificationBell />
           {children}
         </main>
       </div>
@@ -309,7 +311,10 @@ export default function DashboardLayout({
         </div>
       </aside>
 
-      <main style={styles.main}>{children}</main>
+      <main style={styles.main}>
+        <NotificationBell />
+        {children}
+      </main>
     </div>
   );
 }

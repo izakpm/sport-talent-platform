@@ -340,6 +340,9 @@ export function FamilyContent({ section }: { section: Section }) {
           Manage children
         </Link>
       </header>
+      {["overview", "connections"].includes(section) && (
+        <TeamInvitations approvalsOnly={section === "overview"} />
+      )}
       <div className={p.familyFilter}>
         <label>
           Show children
@@ -922,9 +925,6 @@ export function FamilyContent({ section }: { section: Section }) {
                   ),
                 )}
               </>
-            )}
-            {section === "connections" && (
-              <TeamInvitations childId={filter || undefined} />
             )}
             {section === "connections" && (
               <div className={p.grid}>

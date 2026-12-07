@@ -14,6 +14,7 @@ import { dashboardNavIcons } from "../core/nav-icons";
 import s from "../coach-shell.module.css";
 import p from "./parents.module.css";
 import CompetitionNavigation from "../competitions/CompetitionNavigation";
+import NotificationBell from "../NotificationBell";
 export default function ParentShell({
   children,
   name,
@@ -143,6 +144,7 @@ export default function ParentShell({
         </button>
       </aside>
       <main id="coach-content" className={s.main}>
+        <NotificationBell />
         {inside && child && (
           <div className={p.context}>
             <div>

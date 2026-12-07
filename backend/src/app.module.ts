@@ -1,4 +1,5 @@
 import { GuardianModule } from './guardian/guardian.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { AffiliationsModule } from './affiliations/affiliations.module';
 import { ResourcesModule } from './resources/resources.module';
 import { MatchesModule } from './matches/matches.module';
@@ -61,6 +62,7 @@ import { CompetitionsModule } from './competitions/competitions.module';
     // ✅ Register your modules here
     ActivitiesModule,
     GuardianModule,
+    NotificationsModule,
     AffiliationsModule,
     ResourcesModule,
 
