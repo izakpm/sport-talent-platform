@@ -7,6 +7,9 @@ import styles from "./home.module.css";
 const slides = Array.from({ length: 8 }, (_, i) => [
   `/home-hero/rugby-${i + 1}.webp`,
   `/home-hero/hockey-${i + 1}.webp`,
+  // Spread the two netball scenes evenly through the full rotation.
+  ...(i === 1 ? ["/home-hero/netball-1.webp"] : []),
+  ...(i === 5 ? ["/home-hero/netball-2.webp"] : []),
 ]).flat();
 
 export default function HeroBackground() {
