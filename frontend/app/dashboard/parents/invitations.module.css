@@ -1,0 +1,67 @@
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #dce5eb;
+}
+.person {
+  flex: 1;
+  min-width: 140px;
+  color: #0b1f2e;
+}
+.person strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.person small {
+  display: block;
+  color: #688093;
+  margin-top: 3px;
+}
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.statuses span {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.accepted {
+  background: #eaf5ed;
+  color: #22673b;
+}
+.waiting {
+  background: #fff5cf;
+  color: #725600;
+}
+.neutral {
+  background: #eef3f6;
+  color: #526b7b;
+}
+@media (max-width: 640px) {
+  .row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .person {
+    flex-basis: calc(100% - 110px);
+  }
+  .statuses {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .row > button {
+    margin-left: auto;
+  }
+}

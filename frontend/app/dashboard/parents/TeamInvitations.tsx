@@ -8,6 +8,7 @@ import { Modal } from "../coaches/CoachWorkspace";
 import type { Player } from "../coaches/TeamRoster";
 import s from "../coaches/workspace.module.css";
 import p from "./parents.module.css";
+import compact from "./invitations.module.css";
 type Invitation = {
   id: string;
   team_name: string;
@@ -60,6 +61,7 @@ export default function TeamInvitations({
     } | null>(null),
     [review, setReview] = useState<Invitation | null>(null);
   const [parentReview, setParentReview] = useState<Invitation | null>(null);
+  const [details, setDetails] = useState<Invitation | null>(null);
   const [pending, setPending] = useState<string | null>(null),
     [retry, setRetry] = useState(0);
   const path = teamId
@@ -134,6 +136,7 @@ export default function TeamInvitations({
             : {},
       );
       setReview(null);
+      setDetails(null);
       setParentReview(null);
       setNotice(
         status === "confirmed"
@@ -182,7 +185,7 @@ export default function TeamInvitations({
       </div>
       <p>
         {teamId
-          ? "Share an invitation with an athlete or parent. Under-18 athletes need parent approval before you can confirm them."
+          ? "Acceptance → Parent approval (under 18) → Your confirmation. No team access until you confirm."
           : athlete
             ? "Accept a team invitation to join. If you are under 18, a linked parent approves before your coach confirms."
             : "Review your children’s team invitations. Under-18 athletes need your approval before coach confirmation."}
@@ -195,7 +198,7 @@ export default function TeamInvitations({
         </p>
       )}
       {loading && <p role="status">Loading invitations…</p>}
-      {error && !review && !parentReview && (
+      {error && !review && !parentReview && !details && (
         <p role="alert" className={s.formError}>
           {error}
         </p>
@@ -206,90 +209,194 @@ export default function TeamInvitations({
         </p>
       )}
       {!loading && !visibleItems.length && <p>No invitations yet.</p>}
-      {visibleItems.map((i) => (
-        <article key={i.id} className={p.record}>
-          <h3>{i.child_name || `Invitation ${i.id.slice(0, 8)}`}</h3>
-          <p>
-            {i.team_name} · {labels[i.status]}
-          </p>
-          <p>
-            {teamId && i.parent_name
-              ? `Accepted by ${i.parent_name}`
-              : `Coach: ${i.coach_name}`}{" "}
-            · Created {new Date(i.created_at).toLocaleDateString("en-ZA")}
-          </p>
-          {["open", "pending", "awaiting_parent", "approval_invalid"].includes(
-            i.status,
-          ) && (
-            <p>Expires {new Date(i.expires_at).toLocaleDateString("en-ZA")}</p>
-          )}
-          {i.status === "approval_invalid" && (
-            <p>
-              The parent link changed after approval. Withdraw this request and
-              ask the coach for a new invitation.
-            </p>
-          )}
-          <div className={p.actions}>
-            {!teamId && !athlete && i.status === "awaiting_parent" && (
+      {teamId ? (
+        <ul className={compact.list} aria-label="Invited players">
+          {visibleItems.map((i) => (
+            <li key={i.id} className={compact.row}>
+              <div className={compact.person}>
+                <strong>{i.child_name || "Awaiting player details"}</strong>
+                {!i.child_name && <small>Invitation {i.id.slice(0, 8)}</small>}
+              </div>
+              <div className={compact.statuses}>
+                {["awaiting_parent", "pending"].includes(i.status) && (
+                  <span className={compact.accepted}>Accepted</span>
+                )}
+                <span
+                  className={
+                    i.status === "confirmed"
+                      ? compact.accepted
+                      : [
+                            "awaiting_parent",
+                            "pending",
+                            "approval_invalid",
+                          ].includes(i.status)
+                        ? compact.waiting
+                        : compact.neutral
+                  }
+                >
+                  {i.status === "open" ? "Invite ready" : labels[i.status]}
+                </span>
+              </div>
               <button
-                className={s.primary}
+                className={i.status === "pending" ? s.primary : s.secondary}
                 disabled={busy}
                 onClick={() => {
                   setError("");
-                  setParentReview(i);
+                  if (i.status === "pending") setReview(i);
+                  else setDetails(i);
                 }}
               >
-                Review team invitation
+                {i.status === "pending" ? "Review player" : "Details"}
               </button>
-            )}
-            {athlete && i.status === "awaiting_parent" && (
+            </li>
+          ))}
+        </ul>
+      ) : (
+        visibleItems.map((i) => (
+          <article key={i.id} className={p.record}>
+            <h3>{i.child_name || `Invitation ${i.id.slice(0, 8)}`}</h3>
+            <p>
+              {i.team_name} · {labels[i.status]}
+            </p>
+            <p>
+              {teamId && i.parent_name
+                ? `Accepted by ${i.parent_name}`
+                : `Coach: ${i.coach_name}`}{" "}
+              · Created {new Date(i.created_at).toLocaleDateString("en-ZA")}
+            </p>
+            {[
+              "open",
+              "pending",
+              "awaiting_parent",
+              "approval_invalid",
+            ].includes(i.status) && (
               <p>
-                Ask your linked parent to approve in Connections. If no parent
-                is linked, ask them to request a link from My children, then
-                approve it below under Parents & guardians.
+                Expires {new Date(i.expires_at).toLocaleDateString("en-ZA")}
               </p>
             )}
-            {teamId && i.status === "pending" && (
-              <button
-                className={s.primary}
-                disabled={busy}
-                onClick={() => {
-                  setError("");
-                  setReview(i);
-                }}
-              >
-                Review player
-              </button>
+            {i.status === "approval_invalid" && (
+              <p>
+                The parent link changed after approval. Withdraw this request
+                and ask the coach for a new invitation.
+              </p>
             )}
-            {teamId &&
-              [
-                "open",
-                "pending",
-                "awaiting_parent",
-                "approval_invalid",
-              ].includes(i.status) && (
+            <div className={p.actions}>
+              {!teamId && !athlete && i.status === "awaiting_parent" && (
                 <button
-                  className={s.secondary}
+                  className={s.primary}
                   disabled={busy}
-                  onClick={() => decide(i, "revoked")}
+                  onClick={() => {
+                    setError("");
+                    setParentReview(i);
+                  }}
                 >
-                  Revoke invitation
+                  Review team invitation
                 </button>
               )}
-            {!teamId &&
-              (["pending", "approval_invalid"].includes(i.status) ||
-                (athlete && i.status === "awaiting_parent")) && (
+              {athlete && i.status === "awaiting_parent" && (
+                <p>
+                  Ask your linked parent to approve in Connections. If no parent
+                  is linked, ask them to request a link from My children, then
+                  approve it below under Parents & guardians.
+                </p>
+              )}
+              {teamId && i.status === "pending" && (
                 <button
-                  className={s.secondary}
+                  className={s.primary}
                   disabled={busy}
-                  onClick={() => decide(i, "withdrawn")}
+                  onClick={() => {
+                    setError("");
+                    setReview(i);
+                  }}
                 >
-                  Withdraw request
+                  Review player
                 </button>
               )}
-          </div>
-        </article>
-      ))}
+              {teamId &&
+                [
+                  "open",
+                  "pending",
+                  "awaiting_parent",
+                  "approval_invalid",
+                ].includes(i.status) && (
+                  <button
+                    className={s.secondary}
+                    disabled={busy}
+                    onClick={() => decide(i, "revoked")}
+                  >
+                    Revoke invitation
+                  </button>
+                )}
+              {!teamId &&
+                (["pending", "approval_invalid"].includes(i.status) ||
+                  (athlete && i.status === "awaiting_parent")) && (
+                  <button
+                    className={s.secondary}
+                    disabled={busy}
+                    onClick={() => decide(i, "withdrawn")}
+                  >
+                    Withdraw request
+                  </button>
+                )}
+            </div>
+          </article>
+        ))
+      )}
+      {details && (
+        <Modal
+          title={details.child_name || "Player invitation"}
+          description={details.team_name}
+          close={() => {
+            if (!busy) setDetails(null);
+          }}
+        >
+          <p>
+            <strong>
+              {details.status === "open"
+                ? "Invite ready"
+                : labels[details.status]}
+            </strong>
+          </p>
+          {details.status === "open" && (
+            <p>The link has been created. WhatsApp delivery is not tracked.</p>
+          )}
+          <p>
+            Created {new Date(details.created_at).toLocaleDateString("en-ZA")} ·
+            Expires {new Date(details.expires_at).toLocaleDateString("en-ZA")}
+          </p>
+          {details.parent_name && (
+            <p>Parent / guardian: {details.parent_name}</p>
+          )}
+          {details.status === "awaiting_parent" && (
+            <p>
+              The athlete has accepted. Their linked parent must approve before
+              you can confirm them.
+            </p>
+          )}
+          {details.status === "approval_invalid" && (
+            <p>
+              The parent link changed after approval. Revoke this invitation and
+              issue a new one.
+            </p>
+          )}
+          {error && (
+            <p role="alert" className={s.formError}>
+              {error}
+            </p>
+          )}
+          {["open", "pending", "awaiting_parent", "approval_invalid"].includes(
+            details.status,
+          ) && (
+            <button
+              className={s.secondary}
+              disabled={busy}
+              onClick={() => decide(details, "revoked")}
+            >
+              Revoke invitation
+            </button>
+          )}
+        </Modal>
+      )}
       {share && (
         <Modal
           title="Invite an athlete or parent"
@@ -401,6 +508,10 @@ export default function TeamInvitations({
                 : "This adult athlete accepted the invitation. Confirm you recognise the athlete before linking."
               : `${review.parent_name} accepted for this child. Confirm you recognise the parent and child before linking.`}
           </p>
+          <p>
+            If you do not recognise this player, decline the request. A
+            forwarded invitation never grants team access on its own.
+          </p>
           <form
             className={s.form}
             onSubmit={(e) => {
@@ -416,7 +527,7 @@ export default function TeamInvitations({
                   Create a new player for {review.child_name}
                 </option>
                 {players
-                  .filter((v) => v.status === "active")
+                  .filter((v) => v.status === "active" && !v.linked)
                   .map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.first_name} {v.last_name}

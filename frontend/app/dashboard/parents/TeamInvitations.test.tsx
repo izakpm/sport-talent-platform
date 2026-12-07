@@ -175,3 +175,16 @@ it("parents can withdraw but cannot confirm", async () => {
     expect.objectContaining({ method: "POST" }),
   );
 });
+it("keeps coach rows compact and reveals details on demand", async () => {
+  api.mockResolvedValue({ok:true,json:async()=>[{...pending,status:"awaiting_parent"}]});
+  render(<TeamInvitations teamId="team" />);
+  const list=await screen.findByRole("list",{name:"Invited players"});
+  await within(list).findByText("Accepted");
+  expect(screen.queryByRole("button",{name:"Revoke invitation"})).not.toBeInTheDocument();
+  fireEvent.click(within(list).getByRole("button",{name:"Details"}));
+  const dialog=screen.getByRole("dialog");
+  expect(within(dialog).getByText(/Parent \/ guardian: Test Parent/)).toBeInTheDocument();
+  fireEvent.click(within(dialog).getByRole("button",{name:"Revoke invitation"}));
+  await screen.findByText("Invitation updated.");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
