@@ -21,8 +21,31 @@ export type Player = {
   is_captain: boolean;
   status: "active" | "inactive";
   linked?: boolean;
+  profile_image?: string | null;
 };
 const nameOf = (p: Player) => `${p.first_name} ${p.last_name}`;
+
+function PlayerPortrait({ player }: { player: Player }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  return (
+    <span className={roster.portrait}>
+      {player.profile_image && failed !== player.profile_image ? (
+        <img
+          src={player.profile_image}
+          alt={`${nameOf(player)}'s profile photo`}
+          width={44}
+          height={44}
+          loading="lazy"
+          onError={() => setFailed(player.profile_image || null)}
+        />
+      ) : (
+        <span aria-label={`${nameOf(player)}: no profile photo`}>
+          {`${player.first_name.charAt(0)}${player.last_name.charAt(0)}`.toUpperCase()}
+        </span>
+      )}
+    </span>
+  );
+}
 
 export default function TeamRoster({ teamId }: { teamId: string }) {
   const [team, setTeam] = useState<Team | null>(null);
@@ -220,19 +243,17 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
                   <ul className={roster.list} aria-label="Team players">
                     {visible.map((player) => (
                       <li key={player.id} className={roster.player}>
-                        <span
-                          className={roster.number}
-                          aria-label={
-                            player.shirt_number
-                              ? `Shirt number ${player.shirt_number}`
-                              : "No shirt number"
-                          }
-                        >
-                          {player.shirt_number ?? "—"}
-                        </span>
+                        <PlayerPortrait player={player} />
                         <div className={roster.identity}>
                           <strong>{nameOf(player)}</strong>
                           <span>
+                            {player.shirt_number != null && (
+                              <b
+                                aria-label={`Shirt number ${player.shirt_number}`}
+                              >
+                                #{player.shirt_number}
+                              </b>
+                            )}
                             {player.position || "Position not set"}
                             {player.is_captain && (
                               <b className={roster.captain}>Captain</b>
