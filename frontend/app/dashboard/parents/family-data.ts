@@ -86,7 +86,7 @@ export async function loadChild(
       }),
     );
     jobs.push(
-      childRead<HubEvent[]>(child, "/team-hub/sessions").then((v) => {
+      childRead<HubEvent[]>(child, "/team-hub/sessions?month=" + month).then((v) => {
         result.attendance = v;
       }),
     );

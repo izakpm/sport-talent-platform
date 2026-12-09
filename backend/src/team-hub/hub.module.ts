@@ -102,8 +102,8 @@ export class HubController {
   ) {
     return this.service.calendar(r.user.userId, month);
   }
-  @Get('sessions') sessions(@Req() r: Request) {
-    return this.service.sessions(r.user.userId);
+  @Get('sessions') sessions(@Req() r: Request, @Query('month') month?: string) {
+    return this.service.sessions(r.user.userId, month);
   }
   @Get('pending') pending(@Req() r: Request) {
     return this.service.pending(r.user.userId);
@@ -126,6 +126,13 @@ export class HubController {
     @Body() b: any,
   ) {
     return this.service.decide(r.user.userId, id, p, b);
+  }
+  @Post('sessions/:id/attendance-batch') batchAttendance(
+    @Req() r: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() b: any,
+  ) {
+    return this.service.batchAttendance(r.user.userId, id, b);
   }
   @Post('sessions/:id/request') request(
     @Req() r: Request,

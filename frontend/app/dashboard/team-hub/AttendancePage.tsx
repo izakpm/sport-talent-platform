@@ -7,6 +7,7 @@ import {
   attendanceLabel,
   notifyAttendance,
 } from "./api";
+import { todayDate } from "../coaches/planning";
 import TrainingRequests from "./TrainingRequests";
 import SessionAttendance from "./SessionAttendance";
 import { Modal } from "../coaches/CoachWorkspace";
@@ -29,6 +30,8 @@ export default function AttendancePage({
   coach?: boolean;
   embedded?: boolean;
 }) {
+  const [statusFilter,setStatusFilter] = useState("");
+  const [month, setMonth] = useState(todayDate().slice(0, 7));
   const [events, setEvents] = useState<HubEvent[]>([]),
     [teams, setTeams] = useState<HubTeam[]>([]),
     [pending, setPending] = useState<Pending[]>([]),
@@ -44,16 +47,29 @@ export default function AttendancePage({
   useEffect(() => {
     let active = true;
     setError("");
+    setLoading(true);
+    setEvents([]);
     const load = () =>
       Promise.all([
-        hub<HubEvent[]>("/sessions"),
+        hub<HubEvent[]>("/sessions?month=" + month),
         hub<HubTeam[]>("/teams"),
         coach ? hub<Pending[]>("/pending") : Promise.resolve([]),
       ])
         .then(([e, t, p]) => {
           if (active) {
             setEvents(e);
-            setTeams(t);
+            setTeams([
+              ...new Map(
+                [
+                  ...t,
+                  ...e.map((v) => ({
+                    id: v.team_id,
+                    name: v.team_name,
+                    age_group: "",
+                  })),
+                ].map((v) => [v.id, v]),
+              ).values(),
+            ]);
             setPending(p);
           }
         })
@@ -69,7 +85,7 @@ export default function AttendancePage({
       active = false;
       clearInterval(timer);
     };
-  }, [coach, retry]);
+  }, [coach, retry, month]);
   async function action(path: string, body: unknown) {
     setError("");
     setBusy(true);
@@ -84,6 +100,7 @@ export default function AttendancePage({
       setBusy(false);
     }
   }
+  const filteredEvents = events.filter(e=>(!team || e.team_id===team) && (!statusFilter || (e.cancelled ? "cancelled" : e.attendance_status || "unrecorded")===statusFilter));
   return (
     <div className={s.workspace}>
       <header className={s.header}>
@@ -165,6 +182,19 @@ export default function AttendancePage({
       )}
       <div className={h.filters}>
         <label>
+          Attendance month
+          <input
+            type="month"
+            min="1900-01"
+            max="2099-12"
+            value={month}
+            onChange={(e) => {
+              if (/^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(e.target.value))
+                setMonth(e.target.value);
+            }}
+          />
+        </label>
+        <label>
           Team
           <select value={team} onChange={(e) => setTeam(e.target.value)}>
             <option value="">All teams</option>
@@ -175,27 +205,25 @@ export default function AttendancePage({
             ))}
           </select>
         </label>
+        {!coach && <label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All attendance</option><option value="verified">Verified</option><option value="pending">Awaiting coach</option><option value="unrecorded">Not recorded</option><option value="absent">Absent</option><option value="declined">Declined</option><option value="cancelled">Cancelled</option></select></label>}
         <span className={h.help}>
-          Past 90 days and the coming month. Older sessions remain accessible
-          from the coach’s schedule.
+          Choose a month to review your attendance history.
         </span>
       </div>
       {loading ? (
         <p role="status">Loading sessions…</p>
-      ) : !events.length ? (
+      ) : !filteredEvents.length ? (
         <section className={s.empty}>
-          <h2>No team sessions yet.</h2>
+          <h2>No sessions match these filters.</h2>
           <p>
             {coach
               ? "Create a team and add sessions to its schedule."
-              : "Ask your coach to link your athlete account to your team roster."}
+              : "Try another month or ask your coach to link your account to a team."}
           </p>
         </section>
       ) : (
         <div className={h.stack}>
-          {events
-            .filter((e) => !team || e.team_id === team)
-            .map((event) => (
+          {filteredEvents.map((event) => (
               <article className={h.card} key={event.id}>
                 <div className={h.row}>
                   <div>

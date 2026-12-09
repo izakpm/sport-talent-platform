@@ -73,8 +73,17 @@ export class NotificationsService {
         );
     }
     if (user.role === 'COACH') {
-      const schoolInvites = await this.db.query("SELECT i.id,o.name FROM organisation_coach_invitations i JOIN organisations o ON o.id=i.organisation_id WHERE i.coach_id=$1 AND i.status='pending' AND i.expires_at>now() ORDER BY i.created_at", [id]);
-      for (const i of schoolInvites) add('school:'+i.id,'School or club invitation',i.name,'/dashboard/coaches/connections#school-connections');
+      const schoolInvites = await this.db.query(
+        "SELECT i.id,o.name FROM organisation_coach_invitations i JOIN organisations o ON o.id=i.organisation_id WHERE i.coach_id=$1 AND i.status='pending' AND i.expires_at>now() ORDER BY i.created_at",
+        [id],
+      );
+      for (const i of schoolInvites)
+        add(
+          'school:' + i.id,
+          'School or club invitation',
+          i.name,
+          '/dashboard/coaches/connections#school-connections',
+        );
     }
     if (user.role === 'ATHLETE') {
       const links = await this.db.query(
@@ -114,6 +123,25 @@ export class NotificationsService {
             ? '/dashboard/coaches/schedule'
             : '/dashboard/athlete/calendar',
         );
+    }
+    if (user.role === 'GUARDIAN') {
+      const children = await this.db.query(
+        "SELECT c.id,concat_ws(' ',c.first_name,c.last_name) name FROM guardian_links l JOIN users c ON c.id=l.child_id WHERE l.guardian_id=$1 AND l.status='accepted' AND l.mode='managed' AND c.role='ATHLETE' AND c.status IS DISTINCT FROM 'SUSPENDED'",
+        [id],
+      );
+      for (const child of children) {
+        const sessions = await this.db.query(
+          `SELECT e.id,e.title ${INVITATION_FROM} AND i.status='pending' AND NOT e.cancelled AND (e.date+e.start_time) AT TIME ZONE 'Africa/Johannesburg'>now()`,
+          [child.id],
+        );
+        for (const e of sessions)
+          add(
+            'child-session:' + child.id + ':' + e.id,
+            'Respond to session invitation',
+            `${child.name} · ${e.title}`,
+            '/dashboard/parents/calendar?child=' + child.id,
+          );
+      }
     }
     // Recheck membership for every request; affiliation alone never grants access.
     if (['GUARDIAN', 'ATHLETE', 'COACH'].includes(user.role)) {

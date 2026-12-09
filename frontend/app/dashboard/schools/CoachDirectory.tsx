@@ -11,6 +11,7 @@ type Invitation = {
   coach_name: string;
 };
 type Directory = {
+  assignments?: {id:string;name:string;sport:string;season:number;organisation:string}[];
   can_manage: boolean;
   school?: { name: string };
   coaches: {
@@ -144,6 +145,7 @@ export default function CoachDirectory({ coach = false }: { coach?: boolean }) {
           )}
         </>
       )}
+      {data && coach && !!data.assignments?.length && <div><h3>School & club team assignments</h3><p className={c.muted}>Your confirmed lead-coach assignments. Private squads are managed separately under Teams.</p><ul className={c.players}>{data.assignments.map(t=><li key={t.id}><div><strong>{t.name}</strong><p>{t.organisation} · {t.sport} · {t.season}</p></div><span className={c.badge}>Lead coach</span></li>)}</ul></div>}
       {data && (
         <>
           <h3>{coach ? "Invitations" : "Invitation history"}</h3>

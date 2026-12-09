@@ -1,4 +1,5 @@
 "use client";
+import TeamCoach from "./TeamCoach";
 import CalendarExport from "../CalendarExport";
 
 import { useEffect, useState } from "react";
@@ -7,7 +8,7 @@ import { fetchWithAuth } from "../../lib/api";
 import s from "./schools.module.css";
 import SchoolOverview from "./SchoolOverview";
 
-type Team = { id: string; name: string; season: number; sport: string };
+type Team = { lead_coach_id?: string; lead_coach_name?: string; id: string; name: string; season: number; sport: string };
 export type Fixture = {
   id: string;
   match_date: string;
@@ -48,6 +49,7 @@ export type Workspace = {
     address?: string;
     description?: string;
     can_edit_profile?: boolean;
+    can_manage_coaches?: boolean;
   } | null;
   teams: Team[];
   fixtures: Fixture[];
@@ -417,10 +419,7 @@ export default function SchoolWorkspace({
                     {t.season} · {t.sport}
                   </p>
                   <h3>{t.name}</h3>
-                  <p className={s.muted}>
-                    Roster and coach assignments have not been recorded for this
-                    team.
-                  </p>
+                  <TeamCoach teamId={t.id} name={t.lead_coach_name} coachId={t.lead_coach_id} coaches={data.coaches || []} canManage={!!school.can_manage_coaches} onSaved={(id,name)=>setData(current=>current ? {...current,teams:current.teams.map(team=>team.id===t.id ? {...team,lead_coach_id:id,lead_coach_name:name} : team)} : current)} />
                   <div className={s.links}>
                     <Link
                       href={`/dashboard/schools/fixtures?team=${t.id}&year=${t.season}`}

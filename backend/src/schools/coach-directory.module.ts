@@ -19,6 +19,13 @@ class CoachDirectoryController {
   @Get() @Header('Cache-Control', 'private, no-store') list(@Req() r: any) {
     return this.service.list(r.user.userId);
   }
+  @Post('teams/:id/lead-coach') assign(
+    @Req() r: any,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() b: any,
+  ) {
+    return this.service.assignCoach(r.user.userId, id, b);
+  }
   @Post('invite') invite(@Req() r: any, @Body() b: any) {
     return this.service.invite(r.user.userId, b);
   }

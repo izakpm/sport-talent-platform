@@ -270,14 +270,27 @@ export class HubService {
       );
     return { deleted: true };
   }
-  async sessions(userId: string) {
+  async sessions(userId: string, month?: string) {
+    if (
+      month !== undefined &&
+      (typeof month !== 'string' ||
+        !/^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(month))
+    )
+      throw new BadRequestException(
+        'Choose a valid attendance month between 1900 and 2099.',
+      );
     const role = await this.authorize(userId);
     const teams = await this.teams(userId);
+    const athlete = role === 'ATHLETE';
+    const params: any[] = [teams.map((t: any) => t.id)];
+    if (athlete) params.push(userId);
+    if (month) params.push(month + '-01');
+    const range = month
+      ? `e.date >= $${params.length}::date AND e.date < $${params.length}::date + interval '1 month'`
+      : 'e.date BETWEEN CURRENT_DATE-90 AND CURRENT_DATE+31';
     return this.db.query(
-      `SELECT ${EVENT}${role === 'ATHLETE' ? ',a.status AS attendance_status,a.method AS attendance_method,a.note AS attendance_note' : ''} FROM coach_schedule_events e JOIN coach_teams t ON t.id=e.team_id ${role === 'ATHLETE' ? 'LEFT JOIN coach_session_attendance a ON a.event_id=e.id AND a.user_id=$2' : ''} WHERE e.team_id=ANY($1::uuid[]) AND e.date BETWEEN CURRENT_DATE-90 AND CURRENT_DATE+31 ORDER BY e.date DESC,e.start_time DESC LIMIT 500`,
-      role === 'ATHLETE'
-        ? [teams.map((t: any) => t.id), userId]
-        : [teams.map((t: any) => t.id)],
+      `SELECT ${EVENT}${athlete ? ',a.status AS attendance_status,a.method AS attendance_method,a.note AS attendance_note' : ''} FROM coach_schedule_events e JOIN coach_teams t ON t.id=e.team_id ${athlete ? 'LEFT JOIN coach_session_attendance a ON a.event_id=e.id AND a.user_id=$2' : ''} WHERE (e.team_id=ANY($1::uuid[]) ${athlete ? 'OR a.user_id=$2' : ''}) AND ${range} ORDER BY e.date DESC,e.start_time DESC,e.id ${month ? '' : 'LIMIT 500'}`,
+      params,
     );
   }
   async calendar(userId: string, month: string) {
@@ -349,6 +362,53 @@ export class HubService {
         [eventId, playerId, p.user_id || null, body.status, userId],
       );
       return row;
+    });
+  }
+  async batchAttendance(userId: string, eventId: string, body: any) {
+    await this.authorize(userId, 'COACH');
+    if (
+      !body ||
+      !['verified', 'absent'].includes(body.status) ||
+      !Array.isArray(body.player_ids) ||
+      !body.player_ids.length ||
+      body.player_ids.length > 200 ||
+      new Set(body.player_ids).size !== body.player_ids.length ||
+      body.player_ids.some(
+        (id: any) =>
+          typeof id !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            id,
+          ),
+      ) ||
+      Object.keys(body).some((k) => !['status', 'player_ids'].includes(k))
+    )
+      throw new BadRequestException(
+        'Select up to 200 players and choose attended or absent.',
+      );
+    return this.db.transaction(async (tx) => {
+      await this.authorize(userId, 'COACH', tx);
+      const event = await this.ownedEvent(userId, eventId, tx, true);
+      if (event.cancelled || Date.now() < new Date(event.starts_at).getTime())
+        throw new ConflictException(
+          'Attendance can only be recorded after a session starts and cannot be recorded for cancelled sessions.',
+        );
+      const players = await tx.query(
+        `SELECT p.id,m.user_id,a.status FROM coach_team_players p LEFT JOIN coach_player_accounts m ON m.player_id=p.id AND m.team_id=p.team_id LEFT JOIN coach_session_attendance a ON a.player_id=p.id AND a.event_id=$3 WHERE p.team_id=$1 AND p.id=ANY($2::uuid[]) AND p.status='active' FOR UPDATE OF p`,
+        [event.team_id, body.player_ids, eventId],
+      );
+      if (players.length !== body.player_ids.length)
+        throw new ConflictException(
+          'The roster has changed. Refresh and select active players from this team.',
+        );
+      if (players.some((p: any) => p.status && p.status !== 'pending'))
+        throw new ConflictException(
+          'Attendance has changed for a selected player. Refresh and review the register. Existing decisions and QR check-ins are not overwritten by a bulk action.',
+        );
+      await tx.query(
+        `INSERT INTO coach_session_attendance(event_id,player_id,user_id,status,method,reviewed_by,reviewed_at) SELECT $1,x.player_id,x.user_id,$3,'coach',$4,now() FROM jsonb_to_recordset($2::jsonb) AS x(player_id uuid,user_id uuid) ON CONFLICT(event_id,player_id) DO UPDATE SET status=excluded.status,method='coach',reviewed_by=excluded.reviewed_by,reviewed_at=now()`,
+        [eventId,JSON.stringify(players.map((p:any)=>({player_id:p.id,user_id:p.user_id||null}))),body.status,userId],
+      );
+      return { count: players.length, status: body.status };
     });
   }
   async request(userId: string, id: string, body: any) {

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { fetchWithAuth } from "../../../lib/api";
 import { hub } from "../../team-hub/api";
 import { dayLabel, type CalendarEvent } from "./calendar";
 import s from "../../coaches/workspace.module.css";
@@ -7,18 +8,39 @@ import c from "./calendar.module.css";
 export default function SessionInvitations({
   onChanged,
   readOnly = false,
+  childId,
+  childName,
 }: {
   onChanged?: () => void;
   readOnly?: boolean;
+  childId?: string;
+  childName?: string;
 }) {
   const [rows, setRows] = useState<CalendarEvent[]>([]),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0),
     [busy, setBusy] = useState("");
+  async function request<T>(path: string, body?: unknown): Promise<T> {
+    if (!childId) return hub<T>(path, body);
+    const res = await fetchWithAuth("/team-hub" + path, {
+      headers: { "X-Athlete-Id": childId },
+      cache: "no-store",
+      ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
+    });
+    const data = await res?.json();
+    if (!res?.ok)
+      throw Error(
+        typeof data?.message === "string"
+          ? data.message
+          : "Unable to load this child’s invitations.",
+      );
+    return data;
+  }
   useEffect(() => {
     let active = true;
+    setRows([]);
     const load = () =>
-      hub<CalendarEvent[]>("/personal-sessions/invitations")
+      request<CalendarEvent[]>("/personal-sessions/invitations")
         .then((data) => {
           if (active) {
             setRows(Array.isArray(data) ? data : []);
@@ -34,12 +56,14 @@ export default function SessionInvitations({
       active = false;
       clearInterval(timer);
     };
-  }, [retry]);
+    // Child context is deliberately explicit; never borrow another child’s identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retry, childId]);
   async function respond(id: string, status: string) {
     setBusy(id);
     setError("");
     try {
-      await hub(`/personal-sessions/${id}/respond`, {
+      await request(`/personal-sessions/${id}/respond`, {
         status,
         invited_at: rows.find((e) => e.id === id)?.invited_at,
       });
@@ -54,7 +78,11 @@ export default function SessionInvitations({
   if (!rows.length && !error) return null;
   return (
     <section className={c.invitations} aria-label="Session invitations">
-      <h2>Session invitations</h2>
+      <h2>
+        {childName
+          ? `${childName} · Session invitations`
+          : "Session invitations"}
+      </h2>
       <p>Training plans shared by your connections.</p>
       {error && (
         <p role="alert" className={s.error}>

@@ -21,6 +21,7 @@ adapter.transaction = (fn) => fn(adapter);
     for (const file of [
       'session-availability',
       'organisation-coach-invitations',
+      'school-team-coaches',
     ])
       await db.query(
         fs
@@ -168,18 +169,211 @@ adapter.transaction = (fn) => fn(adapter);
       () => directory.respond(coach.id, invitation.id, { status: 'accepted' }),
       /already/,
     );
+    const [schoolTeam] = await adapter.query(
+      'SELECT id FROM school_competition_teams WHERE organisation_id=$1 LIMIT 1',
+      [school.id],
+    );
+    assert(schoolTeam);
+    await directory.assignCoach(schoolUser.id, schoolTeam.id, {
+      coach_id: coach.id,
+    });
+    assert(
+      (await directory.list(coach.id)).assignments.some(
+        (t) => t.id === schoolTeam.id,
+      ),
+    );
+    const [foreignTeam] = await adapter.query(
+      'SELECT id FROM school_competition_teams WHERE organisation_id<>$1 LIMIT 1',
+      [school.id],
+    );
+    await assert.rejects(
+      () =>
+        directory.assignCoach(schoolUser.id, foreignTeam.id, {
+          coach_id: coach.id,
+        }),
+      /not found/,
+    );
+    await assert.rejects(
+      () =>
+        directory.assignCoach(schoolUser.id, schoolTeam.id, {
+          coach_id: athlete.id,
+        }),
+      /no longer connected/,
+    );
     await directory.revoke(schoolUser.id, invitation.id);
+    assert(
+      !(await directory.list(coach.id)).assignments.some(
+        (t) => t.id === schoolTeam.id,
+      ),
+      'Removing organisation membership clears its assignments',
+    );
     assert(
       !(await directory.list(schoolUser.id)).coaches.some(
         (c) => c.id === coach.id,
       ),
+    );
+    const { HubService } = require('../dist/team-hub/hub.service');
+    const hub = new HubService(adapter);
+    await adapter.query(
+      "UPDATE coach_schedule_events SET cancelled=false,date='2020-01-02' WHERE id=$1",
+      [event.id],
+    );
+    const [roster] = await adapter.query(
+      'SELECT player_id AS id FROM coach_player_accounts WHERE user_id=$1 AND team_id=$2',
+      [athlete.id, team.id],
+    );
+    const [extra] = await adapter.query(
+      "INSERT INTO coach_team_players(team_id,first_name,last_name,status) VALUES($1,'Temporary','Bulk check','active') RETURNING id",
+      [team.id],
+    );
+    await adapter.query(
+      "INSERT INTO coach_session_attendance(event_id,player_id,status,method) VALUES($1,$2,'verified','qr')",
+      [event.id, extra.id],
+    );
+    await assert.rejects(
+      () =>
+        hub.batchAttendance(team.coach_id, event.id, {
+          player_ids: [roster.id, extra.id],
+          status: 'absent',
+        }),
+      /Attendance has changed/,
+    );
+    assert.equal(
+      (
+        await adapter.query(
+          'SELECT 1 FROM coach_session_attendance WHERE event_id=$1 AND player_id=$2',
+          [event.id, roster.id],
+        )
+      ).length,
+      0,
+      'Rejected batch leaves all other players unchanged',
+    );
+    await adapter.query(
+      'DELETE FROM coach_session_attendance WHERE event_id=$1 AND player_id=$2',
+      [event.id, extra.id],
+    );
+    assert.equal(
+      (
+        await hub.batchAttendance(team.coach_id, event.id, {
+          player_ids: [roster.id, extra.id],
+          status: 'verified',
+        })
+      ).count,
+      2,
+    );
+    assert(
+      (await hub.sessions(athlete.id, '2020-01')).some(
+        (e) => e.id === event.id && e.attendance_status === 'verified',
+      ),
+    );
+    await adapter.query(
+      "UPDATE coach_team_players SET status='inactive' WHERE id=$1",
+      [roster.id],
+    );
+    assert(
+      (await hub.sessions(athlete.id, '2020-01')).some(
+        (e) => e.id === event.id,
+      ),
+      'Own attendance survives leaving a team',
+    );
+    assert(
+      !(await hub.sessions(other.id, '2020-01')).some((e) => e.id === event.id),
+      'Unrelated athletes cannot read it',
+    );
+    await adapter.query(
+      "UPDATE coach_team_players SET status='active' WHERE id=$1",
+      [roster.id],
+    );
+    const [managed] = await adapter.query(
+      "SELECT child_id id FROM guardian_links WHERE guardian_id=$1 AND mode='managed' AND status='accepted' AND child_id<>$2 LIMIT 1",
+      [parent.id, athlete.id],
+    );
+    assert(managed);
+    const [inviteTeam] = await adapter.query(
+      "INSERT INTO coach_teams(coach_id,name,age_group) VALUES($1,'Temporary invitation test','U16') RETURNING id",
+      [coach.id],
+    );
+    for (const uid of [athlete.id, managed.id]) {
+      const [p] = await adapter.query(
+        "INSERT INTO coach_team_players(team_id,first_name,last_name,status) VALUES($1,'Temporary','Invite check','active') RETURNING id",
+        [inviteTeam.id],
+      );
+      await adapter.query(
+        'INSERT INTO coach_player_accounts(player_id,team_id,user_id) VALUES($1,$2,$3)',
+        [p.id, inviteTeam.id, uid],
+      );
+    }
+    const {
+        PersonalCalendarService,
+      } = require('../dist/team-hub/personal-calendar.service'),
+      {
+        NotificationsService,
+      } = require('../dist/notifications/notifications.service');
+    const personal = new PersonalCalendarService(adapter),
+      notifications = new NotificationsService(adapter, hub);
+    const plan = await personal.save(athlete.id, {
+      title: 'Temporary invited session',
+      kind: 'practice',
+      date: '2090-02-01',
+      start_time: '10:00',
+      end_time: '11:00',
+      venue: '',
+      notes: '',
+      invitee_id: managed.id,
+    });
+    assert(
+      (await notifications.list(parent.id)).items.some(
+        (i) => i.id === 'child-session:' + managed.id + ':' + plan.id,
+      ),
+    );
+    const invite = (await personal.invitations(managed.id)).find(
+      (e) => e.id === plan.id,
+    );
+    assert(invite);
+    const delegated = await guardianContext(
+      adapter,
+      {
+        method: 'POST',
+        path: '/team-hub/personal-sessions/' + plan.id + '/respond',
+        headers: { 'x-athlete-id': managed.id },
+      },
+      { sub: parent.id, role: 'GUARDIAN' },
+    );
+    await personal.respond(delegated.userId, plan.id, {
+      status: 'accepted',
+      invited_at: new Date(invite.invited_at).toISOString(),
+    });
+    assert(
+      (await hub.calendar(managed.id, '2090-02')).some((e) => e.id === plan.id),
+    );
+    assert(
+      !(await notifications.list(parent.id)).items.some(
+        (i) => i.id === 'child-session:' + managed.id + ':' + plan.id,
+      ),
+    );
+    await adapter.query(
+      "UPDATE guardian_links SET status='revoked' WHERE guardian_id=$1 AND child_id=$2",
+      [parent.id, managed.id],
+    );
+    await assert.rejects(
+      () =>
+        guardianContext(
+          adapter,
+          {
+            method: 'GET',
+            path: '/team-hub/personal-sessions/invitations',
+            headers: { 'x-athlete-id': managed.id },
+          },
+          { sub: parent.id, role: 'GUARDIAN' },
+        ),
+      /not linked/,
     );
     const permissions = await adapter.query(
       "SELECT tablename,rowsecurity FROM pg_tables WHERE schemaname='public' AND tablename IN ('session_availability','organisation_coach_invitations')",
     );
     assert(permissions.every((p) => p.rowsecurity));
     console.log(
-      'PASS real Supabase rollback integration: athlete RSVP, coach counts, no attendance side effects, reschedule reconfirmation, managed-parent response, view-parent rejection, cancelled sessions, unrelated athlete rejection, demo school restrictions, school invite/accept/revoke, duplicate response rejection and RLS.',
+      'PASS real Supabase rollback integration: athlete RSVP, coach counts, no attendance side effects, reschedule reconfirmation, managed-parent response, view-parent rejection, cancelled sessions, unrelated athlete rejection, demo school restrictions, school invite/accept/revoke, duplicate response rejection, school lead-coach assignments and revocation, bulk attendance atomicity, historical attendance after leaving, parent personal invitation notifications and responses, revoked-parent isolation and RLS.',
     );
   } finally {
     await db.query('ROLLBACK');

@@ -94,6 +94,7 @@ export class SchoolsService {
     const [school] = await this.db.query(
       `SELECT o.id,o.name,o.type,o.location,o.contact_person,o.email,o.phone,o.website,o.address,o.description,
        p.division,p.province,p.logo_url,p.source_url,p.is_demo,
+       EXISTS(SELECT 1 FROM organisation_users permissions WHERE permissions.user_id=$1 AND permissions.organisation_id=o.id AND upper(permissions.role) IN ('OWNER','ADMIN','SCHOOL_ADMIN')) AS can_manage_coaches,
        (upper(m.role) IN ('OWNER','ADMIN','SCHOOL_ADMIN') OR (p.is_demo AND upper(m.role)='DEMO_VIEWER')) AS can_edit_profile
       FROM organisation_users m JOIN organisations o ON o.id=m.organisation_id
       JOIN school_competition_profiles p ON p.organisation_id=o.id
@@ -102,8 +103,8 @@ export class SchoolsService {
     );
     if (!school) return { school: null, teams: [], fixtures: [] };
     const teams = await this.db.query(
-      `SELECT id,name,season,sport,source_url FROM school_competition_teams
-      WHERE organisation_id=$1 ORDER BY season DESC,name`,
+      `SELECT t.id,t.name,t.season,t.sport,t.source_url,u.id AS lead_coach_id,CASE WHEN u.id IS NOT NULL THEN concat_ws(' ',u.first_name,u.last_name) END AS lead_coach_name FROM school_competition_teams t LEFT JOIN school_team_coaches a ON a.team_id=t.id LEFT JOIN organisation_users m ON m.id=a.membership_id AND m.organisation_id=t.organisation_id LEFT JOIN users u ON u.id=m.user_id AND u.role='COACH' AND u.status IS DISTINCT FROM 'SUSPENDED'
+      WHERE t.organisation_id=$1 ORDER BY t.season DESC,t.name`,
       [school.id],
     );
     const fixtures = await this.db.query(

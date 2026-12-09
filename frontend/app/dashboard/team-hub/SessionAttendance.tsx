@@ -11,6 +11,7 @@ type Player = {
   method?: string;
   note?: string;
   linked: boolean;
+  player_status?: string;
 };
 export default function SessionAttendance({
   sessionId,
@@ -19,6 +20,8 @@ export default function SessionAttendance({
   sessionId: string;
   onCancelled?: () => void;
 }) {
+  const [selection, setSelection] = useState<string[]>([]);
+  const [batch, setBatch] = useState<"verified" | "absent" | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [data, setData] = useState<{
@@ -101,6 +104,25 @@ export default function SessionAttendance({
           .includes(search.toLowerCase().trim()) &&
         (filter === "all" || (player.status || "unrecorded") === filter),
     ) || [];
+  const eligible = (player: Player) =>
+    player.player_status !== "inactive" &&
+    (!player.status || player.status === "pending");
+  const eligibleShown = players.filter(eligible);
+  async function confirmBatch() {
+    if (!batch || busy) return;
+    const result = await action(`/sessions/${sessionId}/attendance-batch`, {
+      player_ids: selection,
+      status: batch,
+    });
+    if (result) {
+      setData(d => d ? {...d,players:d.players.map(p => selection.includes(p.id) ? {...p,status:batch,method:"coach"} : p)} : d);
+      setNotice(
+        `${selection.length} players marked ${batch === "verified" ? "attended" : "absent"}.`,
+      );
+      setSelection([]);
+      setBatch(null);
+    }
+  }
   return (
     <div>
       {error && (
@@ -133,7 +155,7 @@ export default function SessionAttendance({
                 : `${data.players.filter((p) => p.status === "verified").length} attended / ${data.players.length} players`}
             </span>
           </div>
-          {!data.event.cancelled && (
+          {!data.event.cancelled && checkInOpen && (
             <>
               <div className={h.rowActions}>
                 <button
@@ -224,7 +246,11 @@ export default function SessionAttendance({
               <input
                 type="search"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setSelection([]);
+                  setBatch(null);
+                }}
                 placeholder="Player name"
               />
             </label>
@@ -232,7 +258,11 @@ export default function SessionAttendance({
               Attendance status
               <select
                 value={filter}
-                onChange={(e) => setFilter(e.target.value)}
+                onChange={(e) => {
+                  setFilter(e.target.value);
+                  setSelection([]);
+                  setBatch(null);
+                }}
               >
                 <option value="all">All players</option>
                 <option value="pending">Awaiting review</option>
@@ -243,11 +273,101 @@ export default function SessionAttendance({
               </select>
             </label>
           </div>
+          {started && !data.event.cancelled && (
+            <section className={h.card} aria-label="Bulk attendance">
+              <label className={s.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  disabled={busy || !!batch || !eligibleShown.length}
+                  checked={
+                    eligibleShown.length > 0 &&
+                    eligibleShown.every((p) => selection.includes(p.id))
+                  }
+                  onChange={(e) =>
+                    setSelection(
+                      e.target.checked ? eligibleShown.map((p) => p.id) : [],
+                    )
+                  }
+                />{" "}
+                Select eligible players shown ({eligibleShown.length})
+              </label>
+              <p className={h.help}>
+                Only active players with no attendance decision or a pending
+                request can be selected. Existing decisions and QR check-ins are
+                kept.
+              </p>
+              {!batch ? (
+                <div className={h.rowActions}>
+                  <button
+                    className={s.primary}
+                    disabled={busy || !selection.length}
+                    onClick={() => setBatch("verified")}
+                  >
+                    Mark selected attended ({selection.length})
+                  </button>
+                  <button
+                    className={s.secondary}
+                    disabled={busy || !selection.length}
+                    onClick={() => setBatch("absent")}
+                  >
+                    Mark selected absent
+                  </button>
+                </div>
+              ) : (
+                <div role="region" aria-label="Confirm attendance">
+                  <p>
+                    <strong>
+                      Confirm {selection.length} players as{" "}
+                      {batch === "verified" ? "attended" : "absent"}?
+                    </strong>
+                  </p>
+                  <p>
+                    {data.players
+                      .filter((p) => selection.includes(p.id))
+                      .map((p) => `${p.first_name} ${p.last_name}`)
+                      .join(", ")}
+                  </p>
+                  <div className={h.rowActions}>
+                    <button
+                      className={s.primary}
+                      disabled={busy}
+                      onClick={confirmBatch}
+                    >
+                      {busy ? "Saving…" : "Confirm attendance"}
+                    </button>
+                    <button
+                      className={s.secondary}
+                      disabled={busy}
+                      onClick={() => setBatch(null)}
+                    >
+                      Back to selection
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
           <div className={h.register}>
             {players.map((player) => (
               <div className={h.player} key={player.id}>
                 <div className={h.row}>
                   <div>
+                    {started && !data.event.cancelled && eligible(player) && (
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${player.first_name} ${player.last_name}`}
+                        checked={selection.includes(player.id)}
+                        disabled={busy || !!batch}
+                        onChange={(e) =>
+                          setSelection((ids) =>
+                            e.target.checked
+                              ? [...ids, player.id]
+                              : ids.filter((id) => id !== player.id),
+                          )
+                        }
+                        style={{ marginRight: 10 }}
+                      />
+                    )}
                     <strong>
                       {player.first_name} {player.last_name}
                     </strong>

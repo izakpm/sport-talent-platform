@@ -45,6 +45,53 @@ export class CoachDirectoryService {
     }
     return o;
   }
+  async assignCoach(id: string, teamId: string, body: any) {
+    if (
+      !body ||
+      !Object.prototype.hasOwnProperty.call(body, 'coach_id') ||
+      (body.coach_id !== null &&
+        (typeof body.coach_id !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            body.coach_id,
+          ))) ||
+      Object.keys(body).some((k) => k !== 'coach_id')
+    )
+      throw new BadRequestException(
+        'Choose a connected coach or remove the assignment.',
+      );
+    return this.db.transaction(async (tx) => {
+      const school = await this.school(id, tx, true);
+      const [team] = await tx.query(
+        'SELECT id FROM school_competition_teams WHERE id=$1 AND organisation_id=$2 FOR UPDATE',
+        [teamId, school.id],
+      );
+      if (!team)
+        throw new NotFoundException('Team not found in your organisation.');
+      if (body.coach_id === null) {
+        await tx.query('DELETE FROM school_team_coaches WHERE team_id=$1', [
+          teamId,
+        ]);
+        return { team_id: teamId, coach_id: null, coach_name: null };
+      }
+      const [coach] = await tx.query(
+        "SELECT m.id,concat_ws(' ',u.first_name,u.last_name) name FROM organisation_users m JOIN users u ON u.id=m.user_id WHERE m.organisation_id=$1 AND m.user_id=$2 AND u.role='COACH' AND u.status IS DISTINCT FROM 'SUSPENDED' ORDER BY m.id LIMIT 1 FOR SHARE OF m,u",
+        [school.id, body.coach_id],
+      );
+      if (!coach)
+        throw new ConflictException(
+          'This coach is no longer connected to your organisation. Refresh the coach directory.',
+        );
+      await tx.query(
+        'INSERT INTO school_team_coaches(team_id,membership_id,assigned_by) VALUES($1,$2,$3) ON CONFLICT(team_id) DO UPDATE SET membership_id=excluded.membership_id,assigned_by=excluded.assigned_by,updated_at=now()',
+        [teamId, coach.id, id],
+      );
+      return {
+        team_id: teamId,
+        coach_id: body.coach_id,
+        coach_name: coach.name,
+      };
+    });
+  }
   async list(id: string) {
     const u = await this.user(id);
     const school = u.role === 'COACH' ? null : await this.school(id);
@@ -58,7 +105,20 @@ export class CoachDirectoryService {
           [school.id],
         )
       : [];
-    return { school, can_manage: !!school?.can_manage, invitations, coaches };
+    const assignments =
+      u.role === 'COACH'
+        ? await this.db.query(
+            'SELECT t.id,t.name,t.season,t.sport,o.name organisation FROM school_team_coaches a JOIN school_competition_teams t ON t.id=a.team_id JOIN organisation_users m ON m.id=a.membership_id AND m.organisation_id=t.organisation_id JOIN organisations o ON o.id=t.organisation_id WHERE m.user_id=$1 ORDER BY t.season DESC,o.name,t.name',
+            [id],
+          )
+        : [];
+    return {
+      school,
+      can_manage: !!school?.can_manage,
+      invitations,
+      coaches,
+      assignments,
+    };
   }
   async invite(id: string, b: any) {
     if (

@@ -1,4 +1,6 @@
 "use client";
+import ParentAttendanceRequest from "./ParentAttendanceRequest";
+import SessionInvitations from "../athlete/calendar/SessionInvitations";
 import CalendarExport from "../CalendarExport";
 import SessionAvailability from "../team-hub/SessionAvailability";
 import Link from "next/link";
@@ -459,6 +461,7 @@ export function FamilyContent({ section }: { section: Section }) {
             )}
             {section === "calendar" && (
               <>
+                {visible.filter(r => r.child.mode === "managed").map(r => <SessionInvitations key={r.child.id} childId={r.child.id} childName={fullName(r.child)} onChanged={() => setRetry(v => v + 1)} />)}
                 {monthControls}
                 <CalendarExport events={events.map(e => ({...e.item, notes: [e.children.map(fullName).join(", "), e.item.notes].filter(Boolean).join("\n")}))} name={`family-calendar-${month}`} disabled={loading} />
                 <div className={p.toolbar}>
@@ -859,6 +862,7 @@ export function FamilyContent({ section }: { section: Section }) {
             )}
             {section === "activities" && (
               <>
+                {tab === "attendance" && monthControls}
                 <div className={p.tabs}>
                   {[
                     ["details", "Training log"],
@@ -889,20 +893,7 @@ export function FamilyContent({ section }: { section: Section }) {
                           {r.child.first_name}'s{" "}
                           {tab === "attendance" ? "attendance" : "training"}
                         </h2>
-                        <button
-                          className={s.primary}
-                          onClick={() =>
-                            editChild(
-                              r.child,
-                              "/dashboard/athlete/activities" +
-                                (tab === "attendance" ? "#attendance" : ""),
-                            )
-                          }
-                        >
-                          {tab === "attendance"
-                            ? "Manage attendance"
-                            : "Log or manage training"}
-                        </button>
+
                       </div>
                       {tab === "attendance" ? (
                         r.attendance?.length ? (
@@ -918,6 +909,7 @@ export function FamilyContent({ section }: { section: Section }) {
                                       e.attendance_method,
                                     )}
                               </p>
+                              <ParentAttendanceRequest child={r.child} event={e} saved={() => setRetry(v=>v+1)} />
                             </div>
                           ))
                         ) : (
