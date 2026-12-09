@@ -343,14 +343,34 @@ async function set(p, selector, value) {
           return (
             d?.textContent.includes(v.venue) &&
             d.textContent.includes(v.start_time) &&
-            d.textContent.includes(v.end_time)
+            d.textContent.includes(v.end_time) &&
+            d.textContent.includes(
+              new Date(v.date + 'T12:00:00Z').toLocaleDateString('en-ZA', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+            )
           );
         },
         { timeout: 70000 },
         updated,
       );
+      await p.waitForFunction(
+        () =>
+          document
+            .querySelector('dialog[open]')
+            ?.textContent.includes('Confirm new time'),
+        { timeout: 15000 },
+      );
       await shot(p, label);
-      console.log('PASS ' + label + ' reflects the new time and venue');
+      console.log(
+        'PASS ' +
+          label +
+          ' reflects the new date, time, venue and reconfirmation status',
+      );
     }
     if (
       !(await ac.$eval('dialog', (e) =>
@@ -402,6 +422,17 @@ async function set(p, selector, value) {
         [teamId, title],
       );
       console.log('Cleaned up rescheduling test sessions:', removed.rowCount);
+      if (eventId)
+        for (const table of ['coach_team_posts', 'session_availability'])
+          assert.equal(
+            (
+              await db.query(
+                `SELECT count(*)::int n FROM ${table} WHERE event_id=$1`,
+                [eventId],
+              )
+            ).rows[0].n,
+            0,
+          );
     } finally {
       await db.end();
     }
