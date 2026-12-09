@@ -1155,7 +1155,7 @@ function SessionEditor({
       title={event ? "Fine-tune your session." : "Put the plan in motion."}
       description={
         event
-          ? "Changes apply to this session only."
+          ? "Changes apply to this session only. Date, time and venue changes are shared in the team feed."
           : "Choose a session type, then make it your own."
       }
       close={() => !busy && close()}

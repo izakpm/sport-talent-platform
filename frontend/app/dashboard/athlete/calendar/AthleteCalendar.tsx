@@ -571,6 +571,7 @@ export default function AthleteCalendar({
               selected.source !== "personal" &&
               selected.source !== "invitation" && (
                 <SessionAvailability
+                  key={`${selected.id}:${selected.starts_at}:${selected.ends_at}:${selected.venue}`}
                   sessionId={selected.id}
                   readOnly={readOnly}
                 />

@@ -224,7 +224,7 @@ export class PlanningService {
     allowArchived = false,
   ) {
     const [team] = await tx.query(
-      'SELECT id,sport,archived_at FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
+      'SELECT id,sport,archived_at,timezone FROM coach_teams WHERE id=$1 AND coach_id=$2 FOR UPDATE',
       [teamId, userId],
     );
     if (!team) throw new NotFoundException('Team not found.');
@@ -247,7 +247,15 @@ export class PlanningService {
       : occurrenceDates(data.date, body.repeat);
     return this.db.transaction(async (tx) => {
       // Serialize writes per team so two requests cannot create overlapping sessions.
-      await this.ownedTeam(tx, userId, teamId);
+      const team = await this.ownedTeam(tx, userId, teamId);
+      let previous:
+        | {
+            date: string;
+            start_time: string;
+            end_time: string;
+            venue: string;
+          }
+        | undefined;
       if (eventId) {
         const [existing] = await tx.query(
           'SELECT id FROM coach_schedule_events WHERE id=$1 AND team_id=$2',
@@ -257,13 +265,16 @@ export class PlanningService {
       }
       if (eventId) {
         const [event] = await tx.query(
-          'SELECT cancelled FROM coach_schedule_events WHERE id=$1 FOR UPDATE',
+          `SELECT cancelled,to_char(date,'YYYY-MM-DD') AS date,
+          to_char(start_time,'HH24:MI') AS start_time,to_char(end_time,'HH24:MI') AS end_time,
+          venue FROM coach_schedule_events WHERE id=$1 FOR UPDATE`,
           [eventId],
         );
         if (event.cancelled)
           throw new ConflictException(
             'Cancelled sessions cannot be edited. Create a new session instead.',
           );
+        previous = event;
         const [result] = await tx.query(
           'SELECT 1 FROM match_results WHERE event_id=$1',
           [eventId],
@@ -319,6 +330,28 @@ export class PlanningService {
               [...values, series],
             );
         saved.push(row);
+      }
+      if (
+        eventId &&
+        previous &&
+        (previous.date !== data.date ||
+          previous.start_time !== data.start_time ||
+          previous.end_time !== data.end_time ||
+          (previous.venue || '') !== data.venue)
+      ) {
+        const details = (session: typeof data | NonNullable<typeof previous>) =>
+          `${session.date} · ${session.start_time}–${session.end_time} (${team.timezone})\nVenue: ${session.venue || 'To be confirmed'}`;
+        await tx.query(
+          `INSERT INTO coach_team_posts(team_id,coach_id,title,body,category,event_id)
+          VALUES($1,$2,$3,$4,'session_update',$5)`,
+          [
+            teamId,
+            userId,
+            `Updated: ${data.title}`.slice(0, 120),
+            `The session details have changed.\n\nPreviously:\n${details(previous)}\n\nUpdated:\n${details(data)}`,
+            eventId,
+          ],
+        );
       }
       return { count: saved.length, ids: saved.map((row) => row.id) };
     });

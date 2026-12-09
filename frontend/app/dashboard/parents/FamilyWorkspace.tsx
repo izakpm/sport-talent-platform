@@ -1050,7 +1050,7 @@ export function FamilyContent({ section }: { section: Section }) {
             event.item.source !== "invitation" &&
             event.children.map((child) => (
               <SessionAvailability
-                key={child.id}
+                key={`${child.id}:${event.item.id}:${event.item.starts_at}:${event.item.ends_at}:${event.item.venue}`}
                 sessionId={event.item.id}
                 childId={child.id}
                 childName={fullName(child)}
