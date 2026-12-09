@@ -186,7 +186,14 @@
   min-height: 44px;
 }
 .familyFilter select {
-  min-width: 220px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.familyFilter label {
+  width: 280px;
+  max-width: 100%;
+  min-width: 0;
 }
 .badges {
   display: flex;
