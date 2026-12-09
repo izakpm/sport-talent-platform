@@ -11,6 +11,8 @@ export type Team = {
   player_count?: number;
 };
 export type Session = {
+  starts_at?: string;
+  ends_at?: string;
   cancelled?: boolean;
   id: string;
   team_id: string;

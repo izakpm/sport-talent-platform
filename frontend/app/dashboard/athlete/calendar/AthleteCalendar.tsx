@@ -1,4 +1,6 @@
 "use client";
+import CalendarExport from "../../CalendarExport";
+import SessionAvailability from "../../team-hub/SessionAvailability";
 import { PersonalEditor, CancelPersonal } from "./PersonalEditor";
 import SessionInvitations from "./SessionInvitations";
 import ActivityIcon from "../../components/ActivityIcon";
@@ -197,6 +199,7 @@ export default function AthleteCalendar({
         )}
       </section>
       <div className={c.toolbar}>
+        <CalendarExport events={events} name={`my-calendar-${month}`} />
         <div className={c.monthControl}>
           <button
             className={s.secondary}
@@ -556,6 +559,7 @@ export default function AthleteCalendar({
                 {selected.notes || "No extra instructions yet."}
               </p>
             </div>
+            {selected.source !== "personal" && selected.source !== "invitation" && <SessionAvailability sessionId={selected.id} readOnly={readOnly} />}
             {selected.invitee_id && (
               <p>
                 Invited: {selected.invitee_name || "Connection"} ·{" "}

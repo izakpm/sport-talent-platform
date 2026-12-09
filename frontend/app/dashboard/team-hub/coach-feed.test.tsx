@@ -131,7 +131,7 @@ it("preserves removal confirmation and does not offer removal of cancellations",
   );
   render(<TeamFeed coach />);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Remove", exact: true }),
+    await screen.findByRole("button", { name: "Remove" }),
   );
   const d = screen.getByRole("dialog");
   fireEvent.click(within(d).getByRole("button", { name: "Keep update" }));

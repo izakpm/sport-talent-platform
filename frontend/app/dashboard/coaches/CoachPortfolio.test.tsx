@@ -17,7 +17,7 @@ it("saves a coaching role and displays it", async () => {
   render(<CoachPortfolio kind="history" />);
   await screen.findByText("Where has your coaching taken you?");
   fireEvent.click(
-    screen.getByRole("button", { name: "Add coaching role", exact: true }),
+    screen.getByRole("button", { name: "Add coaching role" }),
   );
   fireEvent.change(screen.getByLabelText("Team"), {
     target: { value: "First XV" },
@@ -79,7 +79,7 @@ it("removes a record only after confirmation", async () => {
   });
   render(<CoachPortfolio kind="achievements" />);
   await screen.findByText("League winners");
-  fireEvent.click(screen.getByRole("button", { name: "Remove", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
   expect(api).toHaveBeenCalledTimes(1);
   api.mockResolvedValueOnce({
     ok: true,

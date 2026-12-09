@@ -1,4 +1,5 @@
 "use client";
+import CoachDirectory from "../../schools/CoachDirectory";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { family } from "../../parents/family-api";
@@ -84,6 +85,7 @@ export default function CoachConnections() {
           </p>
         </div>
       </header>
+      <CoachDirectory coach />
       <section className={c.summary}>
         <div>
           <h2>Build your team with confidence.</h2>

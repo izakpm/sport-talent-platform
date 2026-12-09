@@ -48,7 +48,7 @@ export async function guardianContext(db: DataSource, req: any, payload: any) {
     );
   if (
     link.mode === 'view' &&
-    !/^\/(?:affiliations|athlete-profile(?:\/badges)?|team-hub\/(?:teams|feed|calendar|matches))$/.test(
+    !/^\/(?:affiliations|athlete-profile(?:\/badges)?|team-hub\/(?:teams|feed|calendar|matches|sessions\/[0-9a-f-]{36}\/availability))$/.test(
       path,
     )
   )
@@ -59,7 +59,7 @@ export async function guardianContext(db: DataSource, req: any, payload: any) {
     if (link.mode !== 'managed')
       throw new ForbiddenException('Linked athlete accounts are read-only.');
     const writable =
-      /^\/(?:affiliations(?:$|\/[0-9a-f-]{36}\/end$)|athlete-profile(?:\/|$)|activities(?:\/|$)|team-hub\/(?:check-in(?:\/preview)?$|personal-sessions(?:\/|$)|sessions\/[0-9a-f-]+\/request$|matches\/[0-9a-f-]+\/stats$))/i;
+      /^\/(?:affiliations(?:$|\/[0-9a-f-]{36}\/end$)|athlete-profile(?:\/|$)|activities(?:\/|$)|team-hub\/(?:check-in(?:\/preview)?$|personal-sessions(?:\/|$)|sessions\/[0-9a-f-]+\/(?:request|availability)$|matches\/[0-9a-f-]+\/stats$))/i;
     if (!writable.test(path))
       throw new ForbiddenException(
         'Parents cannot perform this action for an athlete.',

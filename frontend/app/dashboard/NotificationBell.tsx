@@ -37,6 +37,7 @@ export default function NotificationBell() {
         const r = await fetchWithAuth("/notifications", { cache: "no-store" });
         if (!r?.ok) throw Error("Notifications could not be loaded.");
         const data = await r.json();
+        if (!Array.isArray(data.items) || typeof data.count !== "number") throw Error("Invalid notifications response.");
         if (active) {
           setItems(data.items);
           setCount(data.count);

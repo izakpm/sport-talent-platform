@@ -61,7 +61,7 @@ it("shows real summaries, day details and selectable metric history", async () =
   );
   expect(screen.getByText("Strength training")).toBeInTheDocument();
   fireEvent.click(
-    screen.getByRole("button", { name: "Sessions", exact: true }),
+    screen.getByRole("button", { name: "Sessions" }),
   );
   expect(screen.getByText("Sessions completed · peak 1")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
@@ -125,9 +125,9 @@ it("switches monthly totals and navigation while retaining the selected measure"
   render(<Progress />);
   await screen.findByText("Start with your first benchmark.");
   fireEvent.click(
-    screen.getByRole("button", { name: "Sessions", exact: true }),
+    screen.getByRole("button", { name: "Sessions" }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Monthly", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
   expect(screen.getByText("November 2026")).toBeInTheDocument();
   expect(
     screen.getByRole("heading", { name: "Your training month" }),
@@ -138,7 +138,7 @@ it("switches monthly totals and navigation while retaining the selected measure"
     ),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Sessions", exact: true }),
+    screen.getByRole("button", { name: "Sessions" }),
   ).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(
     screen.getByRole("button", { name: /02 Nov – 08 Nov: 1 sessions/ }),

@@ -44,7 +44,7 @@ it("lets athletes without teams plan and view their own sessions", async () => {
   expect(
     screen.getByRole("button", { name: "Plan my own session +" }),
   ).toBeEnabled();
-  fireEvent.click(screen.getByRole("button", { name: "List", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "List" }));
   expect(
     screen.getByRole("button", { name: /Gym Extra gym Personal session/ }),
   ).toBeInTheDocument();

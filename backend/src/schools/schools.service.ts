@@ -121,7 +121,7 @@ export class SchoolsService {
     const coaches = await this.db.query(
       `SELECT DISTINCT u.id,u.first_name,u.last_name,u.profile_image
        FROM organisation_users m JOIN users u ON u.id=m.user_id
-       WHERE m.organisation_id=$1 AND u.role='COACH'
+       WHERE m.organisation_id=$1 AND u.role='COACH' AND u.status IS DISTINCT FROM 'SUSPENDED'
        ORDER BY u.first_name,u.last_name,u.id`,
       [school.id],
     );

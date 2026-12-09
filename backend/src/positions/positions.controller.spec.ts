@@ -7,7 +7,7 @@ describe('PositionsController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [PositionsController],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     controller = module.get<PositionsController>(PositionsController);
   });

@@ -353,10 +353,7 @@ export default function TeamRoster({ teamId }: { teamId: string }) {
             setEditor(null);
             setManualEntry(false);
           }}
-          saved={(player) => {
-            saved(player);
-            setManualEntry(false);
-          }}
+          saved={saved}
         />
       )}
       {removing && (

@@ -1,4 +1,5 @@
 "use client";
+import CalendarExport from "../CalendarExport";
 import CatalogSelect from "@/app/dashboard/CatalogSelect";
 import ActivityIcon from "../components/ActivityIcon";
 
@@ -25,6 +26,7 @@ import {
   type Team,
 } from "./planning";
 import styles from "./workspace.module.css";
+import SessionAvailability from "../team-hub/SessionAvailability";
 import SessionAttendance from "../team-hub/SessionAttendance";
 import hubStyles from "../team-hub/hub.module.css";
 import DisclosureIcon from "@/app/DisclosureIcon";
@@ -676,6 +678,7 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                       </p>
                     </section>
                     <div className={styles.toolbar}>
+                      <CalendarExport events={visible} name={`team-schedule-${month}`} disabled={loading} />
                       <div className={styles.monthControls}>
                         <button
                           aria-label="Previous month"
@@ -1019,7 +1022,7 @@ function SessionEditor({
   onSaved: (message: string) => void;
 }) {
   const event = initial.event;
-  const [panel, setPanel] = useState<"details" | "attendance">(
+  const [panel, setPanel] = useState<"details" | "attendance" | "availability">(
     event ? "attendance" : "details",
   );
   const [form, setForm] = useState({
@@ -1143,9 +1146,10 @@ function SessionEditor({
           >
             Attendance & QR
           </button>
+          <button aria-pressed={panel === "availability"} onClick={() => setPanel("availability")}>Availability</button>
         </div>
       )}
-      {event && panel === "attendance" ? (
+      {event && panel === "availability" ? <SessionAvailability sessionId={event.id} coach /> : event && panel === "attendance" ? (
         <SessionAttendance
           sessionId={event.id}
           onCancelled={() =>

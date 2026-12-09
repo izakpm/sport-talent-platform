@@ -72,6 +72,10 @@ export class NotificationsService {
               : '/dashboard/athlete/connections',
         );
     }
+    if (user.role === 'COACH') {
+      const schoolInvites = await this.db.query("SELECT i.id,o.name FROM organisation_coach_invitations i JOIN organisations o ON o.id=i.organisation_id WHERE i.coach_id=$1 AND i.status='pending' AND i.expires_at>now() ORDER BY i.created_at", [id]);
+      for (const i of schoolInvites) add('school:'+i.id,'School or club invitation',i.name,'/dashboard/coaches/connections#school-connections');
+    }
     if (user.role === 'ATHLETE') {
       const links = await this.db.query(
         "SELECT l.id,concat_ws(' ',u.first_name,u.last_name) name FROM guardian_links l JOIN users u ON u.id=l.guardian_id WHERE l.child_id=$1 AND l.status='pending' AND l.mode='view' AND u.role='GUARDIAN' AND u.status IS DISTINCT FROM 'SUSPENDED'",

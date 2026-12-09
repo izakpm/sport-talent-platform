@@ -142,7 +142,7 @@ it("sends a request to a selected linked coach", async () => {
 it("keeps a failed training draft", async () => {
   render(<Activities />);
   fireEvent.click(await screen.findByRole("button", { name: /Gym session/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Edit", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
   fireEvent.change(screen.getByLabelText("Session title"), {
     target: { value: "Updated practice" },
   });
@@ -178,10 +178,10 @@ it("protects pending and verified logs from editing", async () => {
   await screen.findByText("Confirmed session");
   fireEvent.click(screen.getByRole("button", { name: /Gym session/ }));
   expect(
-    screen.queryByRole("button", { name: "Edit", exact: true }),
+    screen.queryByRole("button", { name: "Edit" }),
   ).not.toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "Delete", exact: true }),
+    screen.queryByRole("button", { name: "Delete" }),
   ).not.toBeInTheDocument();
   expect(
     screen.getByRole("button", { name: "Withdraw request" }),

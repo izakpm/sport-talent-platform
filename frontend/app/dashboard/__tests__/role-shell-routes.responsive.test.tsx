@@ -19,7 +19,7 @@ jest.mock("../../lib/api", () => ({
     if (path.startsWith("/athletes/user/")) {
       return {
         ok: true,
-        text: async () => JSON.stringify({ id: "athlete-1" }),
+        text: async (): Promise<string> => JSON.stringify({ id: "athlete-1" }),
       };
     }
 
@@ -70,7 +70,7 @@ jest.mock("../../lib/api", () => ({
     return {
       ok: true,
       json: async () => [],
-      text: async () => "",
+      text: async (): Promise<string> => "",
     };
   }),
 }));

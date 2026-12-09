@@ -47,13 +47,14 @@ it("adds players without accounts and supports entering the next player", async 
     async (_path, options) =>
       ({
         ok: true,
-        json: async () => (options?.method ? player : { team, players: [] }),
+        json: async () => (_path === "/guardian/coach-connections" ? {athletes:[]} : options?.method ? player : { team, players: [] }),
       }) as Response,
   );
   render(<TeamRoster teamId="team" />);
   fireEvent.click(
     await screen.findByRole("button", { name: "Add your first player" }),
   );
+  fireEvent.click(await screen.findByRole("button", { name: "Add a roster-only player" }));
   const dialog = screen.getByRole("dialog");
   fireEvent.change(within(dialog).getByLabelText("First name"), {
     target: { value: "Siya" },

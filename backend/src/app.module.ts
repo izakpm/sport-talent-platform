@@ -1,4 +1,6 @@
+import { CoachDirectoryModule } from './schools/coach-directory.module';
 import { GuardianModule } from './guardian/guardian.module';
+import { AvailabilityModule } from './team-hub/availability.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AffiliationsModule } from './affiliations/affiliations.module';
 import { ResourcesModule } from './resources/resources.module';
@@ -62,6 +64,8 @@ import { CompetitionsModule } from './competitions/competitions.module';
     // ✅ Register your modules here
     ActivitiesModule,
     GuardianModule,
+    AvailabilityModule,
+    CoachDirectoryModule,
     NotificationsModule,
     AffiliationsModule,
     ResourcesModule,

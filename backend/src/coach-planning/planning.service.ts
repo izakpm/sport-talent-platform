@@ -17,7 +17,7 @@ import {
 
 const EVENT_COLUMNS = `e.id, e.team_id, e.title, e.kind, to_char(e.date,'YYYY-MM-DD') AS date,
   to_char(e.start_time,'HH24:MI') AS start_time, to_char(e.end_time,'HH24:MI') AS end_time,
-  e.venue, e.notes, e.series_id, e.cancelled, t.name AS team_name`;
+  e.venue, e.notes, e.series_id, e.cancelled, t.name AS team_name, (e.date+e.start_time) AT TIME ZONE t.timezone AS starts_at, (e.date+e.end_time) AT TIME ZONE t.timezone AS ends_at`;
 
 @Injectable()
 export class PlanningService {

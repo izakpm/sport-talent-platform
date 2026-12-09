@@ -1,4 +1,6 @@
 "use client";
+import CalendarExport from "../CalendarExport";
+import SessionAvailability from "../team-hub/SessionAvailability";
 import Link from "next/link";
 import AchievementVerification from "../profile/AchievementVerification";
 import AchievementOrganisationLogo from "../profile/AchievementOrganisationLogo";
@@ -458,6 +460,7 @@ export function FamilyContent({ section }: { section: Section }) {
             {section === "calendar" && (
               <>
                 {monthControls}
+                <CalendarExport events={events.map(e => ({...e.item, notes: [e.children.map(fullName).join(", "), e.item.notes].filter(Boolean).join("\n")}))} name={`family-calendar-${month}`} disabled={loading} />
                 <div className={p.toolbar}>
                   <label>
                     Session type
@@ -980,6 +983,7 @@ export function FamilyContent({ section }: { section: Section }) {
           <p>{event.item.team_name || "Personal session"}</p>
           <p>{event.item.venue || "Venue to be confirmed"}</p>
           <p>{event.item.notes}</p>
+          {event.item.source !== "personal" && event.item.source !== "invitation" && event.children.map(child => <SessionAvailability key={child.id} sessionId={event.item.id} childId={child.id} childName={fullName(child)} readOnly={child.mode !== "managed"} />)}
           {event.item.source === "personal" &&
             !event.item.cancelled &&
             event.children

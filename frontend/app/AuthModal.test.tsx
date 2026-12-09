@@ -47,7 +47,7 @@ it("preserves the coach role and existing registration payload, then opens login
   global.fetch = jest.fn().mockResolvedValue({ ok: true });
   render(<RegisterForm />);
   expect(
-    screen.getByRole("button", { name: "Coach", exact: true }),
+    screen.getByRole("button", { name: "Coach" }),
   ).toHaveAttribute("aria-pressed", "true");
   fireEvent.change(screen.getByLabelText("First name"), {
     target: { value: "Test" },

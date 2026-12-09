@@ -7,7 +7,7 @@ describe('AthleteSportsController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AthleteSportsController],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     controller = module.get<AthleteSportsController>(AthleteSportsController);
   });

@@ -18,11 +18,11 @@ it("flips the athlete photo and keeps the reverse interactive", () => {
   expect(screen.getByText("40 m sprint")).toBeVisible();
   expect(screen.getByText("Bronco test")).toBeVisible();
   fireEvent.click(
-    screen.getByRole("button", { name: "Achievements", exact: true }),
+    screen.getByRole("button", { name: "Achievements" }),
   );
   expect(screen.getByText("Blue Bull U13 Academy week")).toBeVisible();
   expect(screen.getByText("Blue Bulls U15 Invitational Team")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Profile", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Profile" }));
   expect(screen.getByText("Primary position")).toBeVisible();
   expect(screen.getByText("Izak Meyer")).toBeVisible();
   expect(screen.getByText("Eighth man", { exact: true })).toBeVisible();
@@ -87,7 +87,7 @@ it("lets visitors explore the organisation example without creating records", ()
     target: { value: "u16" },
   });
   expect(screen.getByText("Riverside vs Northside")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Coaches", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Coaches" }));
   expect(screen.getByText("Lebo N.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Competition log" }));
   expect(screen.getByRole("table")).toBeInTheDocument();
@@ -147,7 +147,7 @@ it("shows parents after schools and lets families explore filtered examples", ()
     within(parents).queryByText("Rugby practice", { exact: true }),
   ).not.toBeInTheDocument();
   fireEvent.click(
-    screen.getByRole("button", { name: "Team updates", exact: true }),
+    screen.getByRole("button", { name: "Team updates" }),
   );
   expect(within(parents).getByText("Thursday’s gym session")).toBeVisible();
   expect(

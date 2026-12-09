@@ -1,4 +1,5 @@
 "use client";
+import CalendarExport from "../CalendarExport";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -401,6 +402,7 @@ export default function SchoolWorkspace({
       )}
       {!["coaches", "achievements"].includes(view) && filters}
       {summary}
+      {view === "fixtures" && <CalendarExport events={fixtures.map(f => ({id:f.id,source:"fixture",title:`${f.home_school} ${f.home_team} vs ${f.away_school} ${f.away_team}`,date:f.match_date,venue:f.venue || "",notes:f.competition || ""}))} name="school-fixtures" />}
       {view === "teams" && (
         <section>
           <h2>Team directory</h2>
