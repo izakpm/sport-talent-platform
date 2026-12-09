@@ -197,12 +197,28 @@ export function FamilyContent({ section }: { section: Section }) {
         if (active) {
           setChildren(linked);
           setRows(data);
+          setEvent((previous) => {
+            if (!previous) return null;
+            const updated = mergeShared(
+              data.filter((row) => !row.error).map((row) => ({
+                child: row.child,
+                values: row.calendar || [],
+              })),
+            ).find((row) => row.item.id === previous.item.id);
+            const children = updated?.children.filter((child) =>
+              previous.children.some((old) => old.id === child.id),
+            );
+            return updated && children?.length
+              ? { ...updated, children }
+              : null;
+          });
           setError("");
         }
       } catch (e) {
         if (active) {
           setRows([]);
           setChildren([]);
+          setEvent(null);
           setError((e as Error).message);
         }
       } finally {
@@ -1029,7 +1045,8 @@ export function FamilyContent({ section }: { section: Section }) {
           <p>{event.item.team_name || "Personal session"}</p>
           <p>{event.item.venue || "Venue to be confirmed"}</p>
           <p>{event.item.notes}</p>
-          {event.item.source !== "personal" &&
+          {!event.item.cancelled &&
+            event.item.source !== "personal" &&
             event.item.source !== "invitation" &&
             event.children.map((child) => (
               <SessionAvailability

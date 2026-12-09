@@ -176,3 +176,11 @@ it("plans from the selected day panel", async () => {
     new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" }),
   );
 });
+
+it("does not show availability controls for a cancelled session", async () => {
+  render(<Calendar />);
+  fireEvent.click((await screen.findAllByRole("button", { name: /Gym session/ }))[0]);
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByText(/Cancelled — this session is not taking place/)).toBeInTheDocument();
+  expect(dialog.queryByRole("region", { name: "Session availability" })).not.toBeInTheDocument();
+});

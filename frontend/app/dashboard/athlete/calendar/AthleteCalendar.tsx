@@ -567,7 +567,8 @@ export default function AthleteCalendar({
                 {selected.notes || "No extra instructions yet."}
               </p>
             </div>
-            {selected.source !== "personal" &&
+            {!selected.cancelled &&
+              selected.source !== "personal" &&
               selected.source !== "invitation" && (
                 <SessionAvailability
                   sessionId={selected.id}
