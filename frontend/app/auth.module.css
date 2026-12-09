@@ -186,3 +186,17 @@
     padding-inline: 20px;
   }
 }
+@media (max-width: 700px) {
+  .brand {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .names {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .roles button {
+    min-height: 44px;
+  }
+}

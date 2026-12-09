@@ -28,3 +28,13 @@ Phone checks use Chrome viewports at 390px and 320px, not physical mobile device
 Validation: 55 frontend suites / 255 tests and the production build passed. The final real-backend browser journey passed at both phone widths, including notification handoffs and all approval boundaries described above.
 
 Follow-up: production smoke testing found that a second invitation opened in the same tab did not reinitialise the page. Added hash-change handling, state reset and stale-response protection. The 15 targeted invitation tests, build and a Chrome same-tab check pass.
+
+## New-account journey
+
+The additional `backend/test/new-athlete-invitation.integration.cjs` check registers a new athlete and a new parent through the actual AuthController, AuthService, password hashing and TypeORM user repository. It follows the invitation through registration, date-of-birth entry, parent link request, athlete acceptance of that link, parent team approval, and coach confirmation. It checks roster/calendar access only after confirmation, rejection of unlinked-parent approval and premature coach confirmation, and rejection of invitation reuse. The full browser journey passed at 320px and 390px using real Nest services and Supabase in a rollback-only transaction. No temporary accounts or records remain.
+
+Registration now signs the user in and resumes the saved invitation. Return navigation uses the saved session token instead of repeating the invitation fragment; browser testing found that the latter could be duplicated during client navigation. Parent-link instructions are available on the invitation and Connections pages, and incoming link requests refresh on return to the page. Registration fields stack on phones and the dialog header remains accessible while scrolling.
+
+Coach confirmation now compares parent-link and approval timestamps inside PostgreSQL, preserving microseconds instead of round-tripping the approval time through a JavaScript Date. Revoked or subsequently changed parent links remain invalid.
+
+Use the same prerequisites as the original integration script. It reads the deployed schema rather than applying migrations in a long-running transaction. Email/password registration is covered; Google authentication and delivery through WhatsApp are not automated. The browser check validates the WhatsApp invitation content but sends no message. Phone checks are emulated Chrome viewports, not physical iOS/Android devices.

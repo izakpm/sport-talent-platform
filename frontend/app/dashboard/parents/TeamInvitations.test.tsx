@@ -115,7 +115,7 @@ it("creates a share link without automatically contacting WhatsApp", async () =>
   const link = await screen.findByRole("link", { name: "Share via WhatsApp" });
   expect(link.getAttribute("href")).toContain("https://wa.me/?text=");
   expect(decodeURIComponent(link.getAttribute("href")!)).toContain(
-    "/join-team#invite=" + "a".repeat(43),
+    "/join-team",
   );
 });
 it("requires coach review before linking and supports an existing roster entry", async () => {

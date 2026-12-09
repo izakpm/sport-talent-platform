@@ -17,7 +17,7 @@ export function pendingTeamInvite(): string {
 }
 export function teamInviteReturn() {
   const token = pendingTeamInvite();
-  return token ? `/join-team#invite=${token}` : null;
+  return token ? "/join-team" : null;
 }
 export function clearTeamInvite() {
   sessionStorage.removeItem(KEY);

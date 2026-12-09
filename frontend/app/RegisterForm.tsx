@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import styles from "./auth.module.css";
+import { teamInviteReturn } from "./lib/team-invite-return";
+import { checkInReturn } from "./lib/check-in-return";
 import { API_URL } from "./lib/api";
 
 export default function RegisterPage() {
@@ -27,7 +29,12 @@ export default function RegisterPage() {
 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const isFormValid = role && email && password && firstName && lastName;
+  const isFormValid =
+    role &&
+    email.trim() &&
+    password.length >= 6 &&
+    firstName.trim() &&
+    lastName.trim();
   const isGoogleReady = Boolean(role);
 
   const handleGoogleAuth = () => {
@@ -62,6 +69,28 @@ export default function RegisterPage() {
         );
         return;
       }
+      // Keep registration and login separate on the API, but avoid asking for the same credentials twice.
+      try {
+        const login = await fetch(`${API_URL}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        });
+        if (login.ok) {
+          const session = await login.json();
+          if (session.access_token && session.user?.id) {
+            localStorage.setItem("token", session.access_token);
+            localStorage.setItem("user", JSON.stringify(session.user));
+            sessionStorage.removeItem("guardian-child");
+            router.replace(
+              teamInviteReturn() || checkInReturn() || "/dashboard",
+            );
+            return;
+          }
+        }
+      } catch {
+        /* Account exists; allow normal login if automatic login failed. */
+      }
       router.replace("/login?registered=1", { scroll: false });
     } catch {
       setError("We could not connect. Please try again.");
@@ -85,6 +114,7 @@ export default function RegisterPage() {
             type="button"
             key={r}
             aria-pressed={role === r}
+            disabled={busy}
             onClick={() => setRole(r)}
           >
             {r === "GUARDIAN"
@@ -120,6 +150,8 @@ export default function RegisterPage() {
             <input
               autoComplete="given-name"
               required
+              maxLength={80}
+              disabled={busy}
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
             />
@@ -129,6 +161,8 @@ export default function RegisterPage() {
             <input
               autoComplete="family-name"
               required
+              maxLength={80}
+              disabled={busy}
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
             />
@@ -140,6 +174,7 @@ export default function RegisterPage() {
             type="email"
             autoComplete="email"
             required
+            disabled={busy}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -150,10 +185,17 @@ export default function RegisterPage() {
             type="password"
             autoComplete="new-password"
             required
+            minLength={6}
+            disabled={busy}
+            aria-describedby="password-help"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+        <p id="password-help" className={styles.hint}>
+          Use at least 6 characters. You’ll be signed in after creating your
+          account.
+        </p>
         <button className={styles.submit} disabled={!isFormValid || busy}>
           {busy ? "Creating account..." : "Create account"}
         </button>

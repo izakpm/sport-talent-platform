@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import ParentLinkHelp from "../dashboard/parents/ParentLinkHelp";
 import { family } from "../dashboard/parents/family-api";
 import type { GuardianChild } from "../lib/guardian-context";
 import {
@@ -217,9 +218,10 @@ export default function JoinTeam() {
             </p>
             <p>
               {resultStatus === "awaiting_parent"
-                ? "Ask your linked parent to open their notification bell and choose “Approve team invitation”. After they approve, your coach receives a request to confirm you. If no parent is linked yet, ask your parent to request a link from My children, then approve that request in your Connections page."
+                ? "Ask your linked parent to open their notification bell and choose “Approve team invitation”. After they approve, your coach receives a request to confirm you."
                 : "Team access starts only after the coach confirms the player."}
             </p>
+            {resultStatus === "awaiting_parent" && <ParentLinkHelp />}
             <Link
               className={s.primary}
               href={

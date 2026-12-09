@@ -146,3 +146,29 @@ it("rechecks a new invitation opened in the same tab", async () => {
   ).not.toBeInTheDocument();
   expect(pendingTeamInvite()).toBe(next);
 });
+
+it("resumes the saved invitation after registration without a URL fragment", async () => {
+  sessionStorage.setItem(
+    "playverified-team-invite",
+    JSON.stringify({ token, at: Date.now() }),
+  );
+  window.history.replaceState({}, "", "/join-team");
+  localStorage.setItem("token", "test");
+  localStorage.setItem("user", JSON.stringify({ role: "ATHLETE" }));
+  api.mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      role: "ATHLETE",
+      date_of_birth: null,
+      team_name: "U15",
+      coach_name: "Leonard",
+      expires_at: "2026-12-20",
+    }),
+  });
+  render(<JoinTeam />);
+  expect(await screen.findByLabelText(/Date of birth/)).toBeRequired();
+  expect(api).toHaveBeenCalledWith(
+    "/guardian/team-invites/preview",
+    expect.objectContaining({ body: JSON.stringify({ token }) }),
+  );
+});

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { childContext } from "../../lib/guardian-context";
+import ParentLinkHelp from "./ParentLinkHelp";
 import { family } from "./family-api";
 import s from "../coaches/workspace.module.css";
 import p from "./parents.module.css";
@@ -15,21 +16,42 @@ export default function GuardianRequests() {
   const [rows, setRows] = useState<Request[]>([]),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState("");
   const delegated = !!childContext();
   useEffect(() => {
     if (delegated) return;
     let active = true;
-    family<Request[]>("/requests")
-      .then((r) => {
-        if (active) {
-          setRows(r);
-          setError("");
-        }
-      })
-      .catch((e) => active && setError(e.message));
+    let inFlight = false;
+    const load = () => {
+      if (inFlight) return;
+      inFlight = true;
+      return family<Request[]>("/requests")
+        .then((r) => {
+          if (active) {
+            setRows(r);
+            setError("");
+          }
+        })
+        .catch((e) => {
+          if (active) setError(e.message);
+        })
+        .finally(() => {
+          inFlight = false;
+        });
+    };
+    const visible = () => {
+      if (!document.hidden) void load();
+    };
+    void load();
+    window.addEventListener("focus", visible);
+    window.addEventListener("workspace-updated", load);
+    document.addEventListener("visibilitychange", visible);
     return () => {
       active = false;
+      window.removeEventListener("focus", visible);
+      window.removeEventListener("workspace-updated", load);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, [retry, delegated]);
   async function decide(id: string, status: string) {
@@ -37,6 +59,11 @@ export default function GuardianRequests() {
     setError("");
     try {
       await family("/requests/" + id, { status });
+      setNotice(
+        status === "accepted"
+          ? "Parent linked. Any team invitations needing their approval will appear in their notification bell."
+          : "Parent link updated.",
+      );
       setRetry((v) => v + 1);
     } catch (e) {
       setError((e as Error).message);
@@ -46,7 +73,7 @@ export default function GuardianRequests() {
   }
   if (delegated) return null;
   return (
-    <section className={p.card} style={{ marginTop: 24 }}>
+    <section id="parent-links" className={p.card} style={{ marginTop: 24 }}>
       <div className={s.header}>
         <h2>Parents & guardians</h2>
         <button className={s.secondary} onClick={() => setRetry((v) => v + 1)}>
@@ -60,6 +87,12 @@ export default function GuardianRequests() {
         parent can also approve your team invitations. You can remove access at
         any time; this invalidates their pending team approvals.
       </p>
+      {notice && (
+        <p role="status" className={s.notice}>
+          {notice}
+        </p>
+      )}
+      {!rows.some((r) => r.status === "accepted") && <ParentLinkHelp />}
       {error && (
         <p role="alert" className={s.error}>
           {error}

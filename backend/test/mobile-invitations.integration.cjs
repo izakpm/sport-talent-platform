@@ -22,17 +22,14 @@ process.env.NODE_ENV = 'test';
   let app, browser;
   try {
     await db.query('BEGIN');
-    for (const f of [
-      'session-availability',
-      'organisation-coach-invitations',
-      'school-team-coaches',
-    ])
-      await db.query(
-        fs
-          .readFileSync(`docs/sql/${f}.sql`, 'utf8')
-          .replace(/^BEGIN;$/m, '')
-          .replace(/^COMMIT;$/m, ''),
-      );
+    // Use the deployed schema; never hold migration locks while testing a live database.
+    const [schema] = await adapter.query(
+      "SELECT to_regclass('public.team_invitations') IS NOT NULL AS ready",
+    );
+    assert(
+      schema.ready,
+      'Apply invitation migrations before running this check',
+    );
     const users = await adapter.query(
       "SELECT id,email,role,first_name,last_name,profile_image,session_version FROM users WHERE email IN ('athlete@test.com','coach@test.com','parent@test.com') OR id=(SELECT u.id FROM users u JOIN organisation_users m ON m.user_id=u.id WHERE u.role='SCHOOL' AND upper(m.role)='DEMO_VIEWER' LIMIT 1)",
     );

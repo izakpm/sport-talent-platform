@@ -432,12 +432,12 @@ export class TeamInvitationsService {
     // Recheck live approval and age, including a parent link revoked after approval.
     if (invite.parent_required) {
       const [link] = await tx.query(
-        "SELECT l.id FROM guardian_links l JOIN users g ON g.id=l.guardian_id WHERE l.id=$1 AND l.guardian_id=$2 AND l.child_id=$3 AND l.status='accepted' AND l.updated_at<=$4 AND g.role='GUARDIAN' AND g.status IS DISTINCT FROM 'SUSPENDED' FOR UPDATE OF l,g",
+        "SELECT l.id FROM guardian_links l JOIN users g ON g.id=l.guardian_id JOIN team_invitations i ON i.id=$4 WHERE l.id=$1 AND l.guardian_id=$2 AND l.child_id=$3 AND l.status='accepted' AND l.updated_at<=i.parent_approved_at AND g.role='GUARDIAN' AND g.status IS DISTINCT FROM 'SUSPENDED' FOR UPDATE OF l,g",
         [
           invite.guardian_link_id,
           invite.guardian_id,
           invite.child_id,
-          invite.parent_approved_at,
+          invite.id,
         ],
       );
       if (!link || !invite.parent_approved_at)

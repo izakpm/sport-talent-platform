@@ -6,7 +6,7 @@ import {
 beforeEach(() => sessionStorage.clear());
 it("preserves only safe invitation tokens through login", () => {
   rememberTeamInvite("a".repeat(43));
-  expect(teamInviteReturn()).toBe("/join-team#invite=" + "a".repeat(43));
+  expect(teamInviteReturn()).toBe("/join-team");
   clearTeamInvite();
   expect(teamInviteReturn()).toBeNull();
   rememberTeamInvite("https://evil.test");
