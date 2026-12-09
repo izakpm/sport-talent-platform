@@ -50,18 +50,21 @@ export default function JoinTeam() {
       setLoading(false);
       return;
     }
-    const user = JSON.parse(localStorage.getItem("user") || "null");
-    if (!["GUARDIAN", "ATHLETE"].includes(user?.role)) {
+    let user: { role?: string } | null = null;
+    try {
+      user = JSON.parse(localStorage.getItem("user") || "null");
+    } catch {}
+    if (!["GUARDIAN", "ATHLETE"].includes(user?.role || "")) {
       setWrongRole(true);
       setLoading(false);
       return;
     }
-    setRole(user.role);
+    setRole(user!.role!);
     setError("");
     setLoading(true);
     Promise.all([
       family<Preview>("/team-invites/preview", { token: value }),
-      user.role === "GUARDIAN"
+      user!.role === "GUARDIAN"
         ? family<GuardianChild[]>("/children")
         : Promise.resolve([]),
     ])
@@ -112,6 +115,11 @@ export default function JoinTeam() {
       setBusy(false);
     }
   }
+  const parentStep =
+    role === "ATHLETE" &&
+    (!preview?.date_of_birth ||
+      preview.parent_required ||
+      resultStatus === "awaiting_parent");
   return (
     <main className={h.publicPage}>
       <div className={`${s.workspace} ${h.publicCard}`}>
@@ -125,6 +133,19 @@ export default function JoinTeam() {
             ? "Join your child's team"
             : "Your team invitation"}
         </h1>
+        {preview && (
+          <ol className={h.inviteSteps} aria-label="Team invitation steps">
+            <li data-current={!done}>1. Accept invitation</li>
+            {parentStep && (
+              <li data-current={done && resultStatus === "awaiting_parent"}>
+                2. Parent approval{!preview.date_of_birth ? " (under 18)" : ""}
+              </li>
+            )}
+            <li data-current={done && resultStatus !== "awaiting_parent"}>
+              {parentStep ? "3" : "2"}. Coach confirmation
+            </li>
+          </ol>
+        )}
         {loading ? (
           <p role="status">Checking invitation…</p>
         ) : login ? (
@@ -154,7 +175,17 @@ export default function JoinTeam() {
               Sign in with an athlete or parent account to accept this
               invitation.
             </p>
-            <Link href="/dashboard">Return to your dashboard to log out</Link>
+            <Link
+              className={s.primary}
+              href="/login"
+              onClick={() => {
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                sessionStorage.removeItem("guardian-child");
+              }}
+            >
+              Use another account
+            </Link>
           </>
         ) : done ? (
           <>
@@ -165,7 +196,7 @@ export default function JoinTeam() {
             </p>
             <p>
               {resultStatus === "awaiting_parent"
-                ? "Your linked parent must approve in their Connections page before the coach can confirm. If no parent is linked yet, ask your parent to request a link from My children, then approve that request in your Connections page."
+                ? "Ask your linked parent to open their notification bell and choose “Approve team invitation”. After they approve, your coach receives a request to confirm you. If no parent is linked yet, ask your parent to request a link from My children, then approve that request in your Connections page."
                 : "Team access starts only after the coach confirms the player."}
             </p>
             <Link
@@ -190,13 +221,20 @@ export default function JoinTeam() {
               does not certify the coach's identity or qualifications.
             </p>
             <p>
-              Once confirmed, the athlete joins the roster and receives team
-              schedules and announcements. The coach can identify the athlete on
-              the roster, record attendance and review training verification
-              requests. The athlete’s name is shared with the coach on
-              acceptance. Athletes under 18 need a linked parent’s approval
-              before coach confirmation.
+              Team access starts after the coach confirms. Athletes under 18
+              need parent approval first.
             </p>
+            <details className={h.invitePermissions}>
+              <summary>What joining this team shares</summary>
+              <p>
+                Once confirmed, the athlete joins the roster and receives team
+                schedules and announcements. The coach can identify the athlete
+                on the roster, record attendance and review training
+                verification requests. The athlete’s name is shared with the
+                coach on acceptance. Athletes under 18 need a linked parent’s
+                approval before coach confirmation.
+              </p>
+            </details>
             <p>
               Expires {new Date(preview.expires_at).toLocaleDateString("en-ZA")}
               . One invitation is for one athlete.

@@ -119,3 +119,15 @@ it("requires selection and explicit acceptance; older view links are excluded", 
   );
   expect(pendingTeamInvite()).toBe("");
 });
+
+it("recovers from stale account storage while preserving the invitation", async () => {
+  localStorage.setItem("token", "old");
+  localStorage.setItem("user", "not-json");
+  render(<JoinTeam />);
+  const link = await screen.findByRole("link", { name: "Use another account" });
+  expect(pendingTeamInvite()).toBe(token);
+  fireEvent.click(link);
+  expect(localStorage.getItem("token")).toBeNull();
+  expect(pendingTeamInvite()).toBe(token);
+  expect(api).not.toHaveBeenCalled();
+});

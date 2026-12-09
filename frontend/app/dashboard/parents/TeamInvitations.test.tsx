@@ -60,7 +60,9 @@ it("lets a parent explicitly approve an athlete request for coach review", async
   fireEvent.click(
     within(modal).getByRole("button", { name: "Approve for coach review" }),
   );
-  await screen.findByText("Invitation updated.");
+  await screen.findByText(
+    "Approval sent. Leonard must now confirm Junior Test before team access starts.",
+  );
   expect(api).toHaveBeenCalledWith(
     "/guardian/team-invites/invite/parent-approval",
     expect.objectContaining({
@@ -176,15 +178,42 @@ it("parents can withdraw but cannot confirm", async () => {
   );
 });
 it("keeps coach rows compact and reveals details on demand", async () => {
-  api.mockResolvedValue({ok:true,json:async()=>[{...pending,status:"awaiting_parent"}]});
+  api.mockResolvedValue({
+    ok: true,
+    json: async () => [{ ...pending, status: "awaiting_parent" }],
+  });
   render(<TeamInvitations teamId="team" />);
-  const list=await screen.findByRole("list",{name:"Invited players"});
+  const list = await screen.findByRole("list", { name: "Invited players" });
   await within(list).findByText("Accepted");
-  expect(screen.queryByRole("button",{name:"Revoke invitation"})).not.toBeInTheDocument();
-  fireEvent.click(within(list).getByRole("button",{name:"Details"}));
-  const dialog=screen.getByRole("dialog");
-  expect(within(dialog).getByText(/Parent \/ guardian: Test Parent/)).toBeInTheDocument();
-  fireEvent.click(within(dialog).getByRole("button",{name:"Revoke invitation"}));
+  expect(
+    screen.queryByRole("button", { name: "Revoke invitation" }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(within(list).getByRole("button", { name: "Details" }));
+  const dialog = screen.getByRole("dialog");
+  expect(
+    within(dialog).getByText(/Parent \/ guardian: Test Parent/),
+  ).toBeInTheDocument();
+  fireEvent.click(
+    within(dialog).getByRole("button", { name: "Revoke invitation" }),
+  );
   await screen.findByText("Invitation updated.");
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("refreshes approvals on return from another app", async () => {
+  api.mockResolvedValue({ ok: true, json: async () => [] });
+  const { unmount } = render(<TeamInvitations />);
+  await screen.findByText("No invitations yet.");
+  api.mockResolvedValue({
+    ok: true,
+    json: async () => [{ ...pending, status: "awaiting_parent" }],
+  });
+  fireEvent(window, new Event("focus"));
+  expect(
+    await screen.findByRole("button", { name: "Review team invitation" }),
+  ).toBeInTheDocument();
+  unmount();
+  const count = api.mock.calls.length;
+  fireEvent(window, new Event("focus"));
+  expect(api.mock.calls).toHaveLength(count);
 });

@@ -76,8 +76,11 @@ export default function TeamInvitations({
     let live = true;
     setLoading(true);
     if (!teamId) setPending(teamInviteReturn());
-    const load = () =>
-      family<Invitation[]>(path)
+    let inFlight = false;
+    const load = () => {
+      if (inFlight) return;
+      inFlight = true;
+      return family<Invitation[]>(path)
         .then((v) => {
           if (live) {
             setItems(v);
@@ -88,14 +91,23 @@ export default function TeamInvitations({
           if (live) setError(e.message);
         })
         .finally(() => {
+          inFlight = false;
           if (live) setLoading(false);
         });
+    };
+    const visible = () => {
+      if (!document.hidden) void load();
+    };
     void load();
+    window.addEventListener("focus", visible);
+    document.addEventListener("visibilitychange", visible);
     const timer = setInterval(load, 60000);
     window.addEventListener("workspace-updated", load);
     return () => {
       live = false;
       clearInterval(timer);
+      window.removeEventListener("focus", visible);
+      document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("workspace-updated", load);
     };
   }, [path, retry, teamId, delegated]);
@@ -145,7 +157,9 @@ export default function TeamInvitations({
       setNotice(
         status === "confirmed"
           ? `${i.child_name} is now linked to ${i.team_name}.`
-          : "Invitation updated.",
+          : status === "approved"
+            ? `Approval sent. ${i.coach_name} must now confirm ${i.child_name} before team access starts.`
+            : "Invitation updated.",
       );
       setRetry((v) => v + 1);
       if (status === "confirmed") onConfirmed?.();
@@ -161,7 +175,8 @@ export default function TeamInvitations({
       (!approvalsOnly || i.status === "awaiting_parent"),
   );
   if (delegated) return null;
-  if (approvalsOnly && !loading && !error && !visibleItems.length) return null;
+  if (approvalsOnly && !loading && !error && !notice && !visibleItems.length)
+    return null;
   return (
     <section
       id="team-approvals"
@@ -421,7 +436,18 @@ export default function TeamInvitations({
           </p>
           <label>
             Invitation link
-            <input readOnly value={share.url} style={{ width: "100%" }} />
+            <input
+              readOnly
+              value={share.url}
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => e.currentTarget.select()}
+              style={{
+                width: "100%",
+                padding: 12,
+                border: "1px solid #d6dfe4",
+                borderRadius: 7,
+              }}
+            />
           </label>
           <div className={p.actions}>
             <a

@@ -209,3 +209,16 @@
   gap: 10px;
   margin-top: 22px;
 }
+.inviteSteps { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:20px 0; }
+.inviteSteps li { font-size:12px; padding:8px 10px; border-radius:6px; background:#edf2f5; color:#536b79; }
+.inviteSteps li[data-current="true"] { background:#fff2bf; color:#0b1f2e; font-weight:650; }
+.invitePermissions { margin:18px 0; padding:12px; border:1px solid #d6dfe4; border-radius:8px; }
+.invitePermissions summary { cursor:pointer; font-weight:600; min-height:28px; }
+@media(max-width:700px) {
+ .publicPage { padding:12px; align-items:start; }
+ .publicCard { padding:20px; border-radius:14px; }
+ .publicCard h1 { font-size:26px; }
+ .publicCard input:not([type="checkbox"]), .publicCard select { font-size:16px; min-height:44px; }
+ .publicCard button, .publicCard a { min-height:44px; }
+ .publicCard p { font-size:14px; }
+}
