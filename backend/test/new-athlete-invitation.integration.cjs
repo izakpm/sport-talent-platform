@@ -36,6 +36,11 @@ adapter.transaction = (fn) => fn(adapter);
 const puppeteer = require(process.env.PUPPETEER_MODULE || 'puppeteer');
 process.env.JWT_SECRET = 'isolated-browser-test-only-not-a-production-secret';
 process.env.NODE_ENV = 'test';
+const googleFlow = process.env.TEST_GOOGLE_FLOW === '1';
+process.env.FRONTEND_URL = 'http://localhost:3021';
+const suffix = Date.now();
+const athleteEmail = `mobile-athlete-${suffix}@example.com`,
+  parentEmail = `mobile-parent-${suffix}@example.com`;
 (async () => {
   await db.connect();
   let app, browser;
@@ -104,6 +109,25 @@ process.env.NODE_ENV = 'test';
     app.enableCors();
     const jwt = require('../node_modules/jsonwebtoken');
     app.use(async (req, res, next) => {
+      // Test-only provider boundary. Google consent and code exchange are NOT simulated as a live Google test.
+      // Everything after the verified provider profile uses the real strategy, auth service and callback.
+      if (googleFlow && req.path === '/auth/google') {
+        try {
+          assert.equal(req.query.role, 'ATHLETE');
+          const { GoogleStrategy } = require('../dist/auth/google.strategy');
+          const strategy = new GoogleStrategy(auth);
+          req.session = { oauthRole: req.query.role };
+          req.user = await strategy.validate(req, '', '', {
+            id: `isolated-google-${suffix}`,
+            provider: 'google',
+            emails: [{ value: athleteEmail, verified: true }],
+            name: { givenName: 'New Athlete', familyName: 'Mobile Test' },
+          });
+          return await new AuthController(auth).googleAuthRedirect(req, res);
+        } catch (error) {
+          return res.status(500).json({ message: error.message });
+        }
+      }
       if (req.path.startsWith('/users/')) {
         try {
           const p = jwt.verify(
@@ -227,9 +251,6 @@ process.env.NODE_ENV = 'test';
     assert(new URL(wa).searchParams.get('text').includes(link));
     await shot(p, 'share');
     await p.close();
-    const suffix = Date.now();
-    const athleteEmail = `mobile-athlete-${suffix}@example.com`,
-      parentEmail = `mobile-parent-${suffix}@example.com`;
     const password = 'Mobile-Test-123!';
     async function register(page, email, role) {
       await page.waitForSelector('input[autocomplete="given-name"]');
@@ -252,7 +273,24 @@ process.env.NODE_ENV = 'test';
     const ap = await open(null, new URL(link).pathname + new URL(link).hash);
     await ap.waitForSelector('a[href="/register?role=ATHLETE"]');
     await ap.click('a[href="/register?role=ATHLETE"]');
-    athlete = await register(ap, athleteEmail, 'ATHLETE');
+    if (googleFlow) {
+      await click(ap, 'Continue with Google');
+      await ap.waitForFunction(() => !!localStorage.getItem('token'));
+      athlete = await ap.evaluate(() => ({
+        ...JSON.parse(localStorage.getItem('user')),
+        token: localStorage.getItem('token'),
+      }));
+      const [saved] = await adapter.query(
+        'SELECT password_login_enabled,google_subject FROM users WHERE id=$1',
+        [athlete.id],
+      );
+      assert.equal(saved.password_login_enabled, false);
+      assert.equal(saved.google_subject, `isolated-google-${suffix}`);
+      assert.equal(athlete.email, athleteEmail);
+      assert.equal(athlete.role, 'ATHLETE');
+    } else {
+      athlete = await register(ap, athleteEmail, 'ATHLETE');
+    }
     await ap.waitForSelector('input[name="date_of_birth"]');
     assert.equal(new URL(ap.url()).pathname, '/join-team');
     await ap.$eval('input[name="date_of_birth"]', (el) => {
@@ -402,7 +440,7 @@ process.env.NODE_ENV = 'test';
       ),
     );
     console.log(
-      'PASS new-account mobile flow: real email registration, password hashing and JWT login for athlete and parent, preserved invitation, date of birth, parent link request and athlete consent, coach creation, WhatsApp link content, signed-out return, under-18 acceptance, parent notification and consent, coach notification and confirmation, roster and calendar access only after confirmation, duplicate link rejected. 390/320 widths. No WhatsApp message sent.',
+      `PASS new-account mobile flow (${googleFlow ? 'Google provider-profile fixture; real strategy, callback and JWT; NOT live Google consent/code exchange' : 'real email registration and password login'}): preserved invitation, date of birth, parent registration, parent link request and athlete consent, coach creation, WhatsApp link content, signed-out return, under-18 acceptance, parent notification and consent, coach notification and confirmation, roster and calendar access only after confirmation, duplicate link rejected. 390/320 widths. No WhatsApp message sent.`,
     );
   } catch (e) {
     console.error('FLOW FAILED', e.stack);

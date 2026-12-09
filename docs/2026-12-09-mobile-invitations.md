@@ -38,3 +38,17 @@ Registration now signs the user in and resumes the saved invitation. Return navi
 Coach confirmation now compares parent-link and approval timestamps inside PostgreSQL, preserving microseconds instead of round-tripping the approval time through a JavaScript Date. Revoked or subsequently changed parent links remain invalid.
 
 Use the same prerequisites as the original integration script. It reads the deployed schema rather than applying migrations in a long-running transaction. Email/password registration is covered; Google authentication and delivery through WhatsApp are not automated. The browser check validates the WhatsApp invitation content but sends no message. Phone checks are emulated Chrome viewports, not physical iOS/Android devices.
+
+## Google-registration coverage
+
+Set `TEST_GOOGLE_FLOW=1` when running the new-account browser script to exercise Google-created accounts. The isolated test replaces only the external Google provider boundary with a verified profile fixture; it uses the actual GoogleStrategy validation, AuthService account creation, callback redirect, `/auth/me` JWT validation, frontend callback processing, and the full parent/coach approval workflow. The complete 390px/320px journey passed, including checking that password login is disabled for the new Google account. This is not evidence of live Google consent or authorization-code exchange; those require a separate interactive check.
+
+The frontend callback regression also verifies that the login fragment is removed and the athlete returns to the saved invitation rather than the dashboard. No production application changes were needed for this controlled Google path.
+
+## Live Google invitation check
+
+The interactive production check also passed with a previously unregistered Google athlete account. The user completed Google sign-in and entered the athlete's correct birth date manually. Google returned the athlete to the original invitation. The parent requested a link, the athlete accepted it, the parent approved team participation, and the coach confirmed the player. The athlete's Connections page then displayed the confirmed coach and team.
+
+The live backend checks rejected approval without the parent link and coach confirmation before parent approval. No roster access was granted before coach confirmation; the final roster contained the athlete exactly once. Parent and coach review dialogs were inspected at 320px and 390px. These are Chrome mobile emulation checks, not physical-device tests, and no WhatsApp message was sent.
+
+After verification, the temporary team, invitation, roster association and test parent link were removed. A separate database check confirmed cleanup and that the Google athlete account and correct birth date were retained. The focused frontend callback/invitation suites passed (12 tests), as did the backend Google/auth suites (19 tests). No additional production application changes were required.
