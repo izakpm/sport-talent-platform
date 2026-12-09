@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -268,4 +269,53 @@ it("keeps repeat defaults aligned with a changed date but preserves explicit cho
     "true",
   );
   expect(dialog.getByLabelText("Repeat until")).toHaveValue("2027-01-20");
+});
+
+it("refreshes cancelled sessions without losing a coach's unsaved session draft", async () => {
+  jest.useFakeTimers();
+  try {
+    let cancelled = false;
+    request.mockImplementation(
+      async (path) =>
+        ({
+          ok: true,
+          json: async () =>
+            path.split("?")[0].endsWith("/teams")
+              ? [team]
+              : [
+                  {
+                    id: "refresh-session",
+                    team_id: team.id,
+                    team_name: team.name,
+                    title: "Refresh practice",
+                    kind: "practice",
+                    date: todayDate(),
+                    start_time: "16:00",
+                    end_time: "17:00",
+                    venue: "Field",
+                    notes: "",
+                    cancelled,
+                  },
+                ],
+        }) as Response,
+    );
+    render(<CoachWorkspace mode="schedule" />);
+    await screen.findAllByText("Refresh practice");
+    fireEvent.click(screen.getByRole("button", { name: "Add session" }));
+    fireEvent.change(screen.getByLabelText("Session title"), {
+      target: { value: "Unsaved coach draft" },
+    });
+    cancelled = true;
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60000);
+    });
+    expect(
+      screen.getAllByText("Cancelled · Refresh practice").length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Session title")).toHaveValue(
+      "Unsaved coach draft",
+    );
+  } finally {
+    jest.useRealTimers();
+  }
 });

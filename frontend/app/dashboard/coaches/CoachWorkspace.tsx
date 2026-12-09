@@ -141,32 +141,49 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
     setLoading(true);
     setError("");
     const { from, to } = monthBounds(month);
-    Promise.all([
-      planningRequest<Team[]>(
-        mode === "teams" || includeArchived
-          ? "/teams?include_archived=true"
-          : "/teams",
-      ),
-      planningRequest<Session[]>(`/events?from=${from}&to=${to}`),
-    ])
-      .then(([nextTeams, nextSessions]) => {
-        if (current) {
-          setTeams(nextTeams);
-          setSessions(
-            nextSessions.filter((s) =>
-              nextTeams.some((t) => t.id === s.team_id),
-            ),
-          );
-        }
-      })
-      .catch((err) => {
-        if (current) setError(err.message);
-      })
-      .finally(() => {
-        if (current) setLoading(false);
-      });
+    let fetching = false;
+    const refresh = async () => {
+      if (fetching) return;
+      fetching = true;
+      await Promise.all([
+        planningRequest<Team[]>(
+          mode === "teams" || includeArchived
+            ? "/teams?include_archived=true"
+            : "/teams",
+        ),
+        planningRequest<Session[]>(`/events?from=${from}&to=${to}`),
+      ])
+        .then(([nextTeams, nextSessions]) => {
+          if (current) {
+            setError("");
+            setTeams(nextTeams);
+            setSessions(
+              nextSessions.filter((s) =>
+                nextTeams.some((t) => t.id === s.team_id),
+              ),
+            );
+          }
+        })
+        .catch((err) => {
+          if (current) setError(err.message);
+        })
+        .finally(() => {
+          fetching = false;
+          if (current) setLoading(false);
+        });
+    };
+    const visible = () => {
+      if (!document.hidden) void refresh();
+    };
+    void refresh();
+    const timer = setInterval(refresh, 60000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", visible);
     return () => {
       current = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, [month, reload, mode, includeArchived]);
 
