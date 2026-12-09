@@ -131,3 +131,18 @@ it("recovers from stale account storage while preserving the invitation", async 
   expect(pendingTeamInvite()).toBe(token);
   expect(api).not.toHaveBeenCalled();
 });
+
+it("rechecks a new invitation opened in the same tab", async () => {
+  render(<JoinTeam />);
+  await screen.findByRole("link", { name: "Log in to accept" });
+  localStorage.setItem("token", "test");
+  localStorage.setItem("user", JSON.stringify({ role: "COACH" }));
+  const next = "b".repeat(43);
+  window.history.replaceState({}, "", "/join-team#invite=" + next);
+  fireEvent(window, new HashChangeEvent("hashchange"));
+  await screen.findByRole("link", { name: "Use another account" });
+  expect(
+    screen.queryByRole("link", { name: "Log in to accept" }),
+  ).not.toBeInTheDocument();
+  expect(pendingTeamInvite()).toBe(next);
+});

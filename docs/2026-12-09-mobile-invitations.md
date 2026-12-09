@@ -26,3 +26,5 @@ Set `PUPPETEER_MODULE` to an installed Puppeteer package and `CHROME_PATH` to Ch
 Phone checks use Chrome viewports at 390px and 320px, not physical mobile devices. No schema migration is required.
 
 Validation: 55 frontend suites / 255 tests and the production build passed. The final real-backend browser journey passed at both phone widths, including notification handoffs and all approval boundaries described above.
+
+Follow-up: production smoke testing found that a second invitation opened in the same tab did not reinitialise the page. Added hash-change handling, state reset and stale-response protection. The 15 targeted invitation tests, build and a Chrome same-tab check pass.

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { family } from "../dashboard/parents/family-api";
 import type { GuardianChild } from "../lib/guardian-context";
@@ -32,11 +32,30 @@ export default function JoinTeam() {
     [done, setDone] = useState(false),
     [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const version = useRef(0);
+  useEffect(() => {
+    const changed = () => {
+      if (new URLSearchParams(window.location.hash.slice(1)).has("invite"))
+        setRetry((v) => v + 1);
+    };
+    window.addEventListener("hashchange", changed);
+    return () => window.removeEventListener("hashchange", changed);
+  }, []);
   useEffect(() => {
     let active = true;
-    const value =
-      new URLSearchParams(window.location.hash.slice(1)).get("invite") ||
-      pendingTeamInvite();
+    version.current += 1;
+    setLogin(false);
+    setWrongRole(false);
+    setDone(false);
+    setBusy(false);
+    setPreview(null);
+    setError("");
+    setRole("");
+    setResultStatus("");
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const value = fragment.has("invite")
+      ? fragment.get("invite") || ""
+      : pendingTeamInvite();
     setToken(value);
     rememberTeamInvite(value);
     window.history.replaceState({}, "", window.location.pathname);
@@ -89,6 +108,7 @@ export default function JoinTeam() {
   async function accept(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const attempt = version.current;
     setBusy(true);
     setError("");
     try {
@@ -106,13 +126,14 @@ export default function JoinTeam() {
           consent: f.get("consent") === "on",
         },
       );
+      if (attempt !== version.current) return;
       setResultStatus(result.status);
       clearTeamInvite();
       setDone(true);
     } catch (e) {
-      setError((e as Error).message);
+      if (attempt === version.current) setError((e as Error).message);
     } finally {
-      setBusy(false);
+      if (attempt === version.current) setBusy(false);
     }
   }
   const parentStep =
