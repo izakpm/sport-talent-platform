@@ -137,8 +137,8 @@ it("blocks attendance and QR actions before their time windows", async () => {
     await screen.findByRole("button", { name: "Attended" }),
   ).toBeDisabled();
   expect(
-    screen.getByRole("button", { name: "Show check-in QR code" }),
-  ).toBeDisabled();
+    screen.queryByRole("button", { name: "Show check-in QR code" }),
+  ).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Find a player"), {
     target: { value: "Nobody" },
   });

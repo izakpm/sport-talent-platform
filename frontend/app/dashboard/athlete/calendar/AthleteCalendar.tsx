@@ -444,6 +444,14 @@ export default function AthleteCalendar({
                     aria-label="Selected day sessions"
                   >
                     <h2>{dayLabel(day)}</h2>
+                    {!readOnly && day >= today && (
+                      <button
+                        className={s.primary}
+                        onClick={() => setEditing("new")}
+                      >
+                        Plan a session on this day
+                      </button>
+                    )}
                     {chosen.length ? (
                       chosen.map((e) => (
                         <EventCard
@@ -559,7 +567,13 @@ export default function AthleteCalendar({
                 {selected.notes || "No extra instructions yet."}
               </p>
             </div>
-            {selected.source !== "personal" && selected.source !== "invitation" && <SessionAvailability sessionId={selected.id} readOnly={readOnly} />}
+            {selected.source !== "personal" &&
+              selected.source !== "invitation" && (
+                <SessionAvailability
+                  sessionId={selected.id}
+                  readOnly={readOnly}
+                />
+              )}
             {selected.invitee_id && (
               <p>
                 Invited: {selected.invitee_name || "Connection"} ·{" "}

@@ -1178,3 +1178,112 @@
 .playbook {
   border-top: var(--feature-card-border-top);
 }
+.modalBody {
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .modal[open] {
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 0;
+    overflow: hidden;
+  }
+  .modalHeader {
+    flex-shrink: 0;
+    padding: 16px;
+    margin: 0;
+    border-bottom: 1px solid #e4eaee;
+  }
+  .modalHeader .eyebrow {
+    display: none;
+  }
+  .modalHeader h2 {
+    font-size: 22px;
+  }
+  .modalHeader p {
+    font-size: 12px;
+  }
+  .modalBody {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .close {
+    height: 44px;
+    min-width: 44px;
+  }
+  .modal input:not([type="checkbox"]):not([type="radio"]),
+  .modal select,
+  .modal textarea {
+    font-size: 16px !important;
+    min-height: 44px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .modal button {
+    min-height: 44px;
+  }
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+  .formFooter {
+    position: sticky;
+    bottom: -16px;
+    padding: 12px 0;
+    background: white;
+    z-index: 1;
+  }
+  .typePicker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .monthControls button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.monthPicker {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  color: #617887;
+  min-width: 0;
+}
+.monthPicker input {
+  font: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #d6dfe4;
+  border-radius: 7px;
+  background: white;
+  color: #0b1f2e;
+  padding: 6px;
+}
+.mobileScheduleAction {
+  display: none;
+}
+@media (max-width: 700px) {
+  .monthPicker {
+    flex: 1;
+  }
+  .monthPicker input {
+    width: 100%;
+  }
+  .mobileScheduleAction {
+    display: flex;
+    justify-content: flex-end;
+    position: sticky;
+    bottom: 12px;
+    padding-top: 16px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .mobileScheduleAction button {
+    pointer-events: auto;
+    min-height: 48px;
+    box-shadow: 0 3px 14px #0b1f2e30;
+  }
+}

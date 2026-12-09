@@ -142,7 +142,7 @@ it("shows load failures rather than pretending the month is empty", async () => 
 it("opens a personal session with the clicked calendar date preselected", async () => {
   render(<Calendar />);
   const buttons = await screen.findAllByRole("button", {
-    name: /^Plan a session on /,
+    name: /^Plan a session on (?!this day)/,
   });
   expect(buttons).toHaveLength(monthDays(month).filter(Boolean).length);
   fireEvent.click(screen.getByRole("button", { name: "Next month" }));
@@ -150,7 +150,7 @@ it("opens a personal session with the clicked calendar date preselected", async 
     expect(hub).toHaveBeenCalledWith("/calendar?month=" + shiftMonth(month, 1)),
   );
   const nextButtons = await screen.findAllByRole("button", {
-    name: /^Plan a session on /,
+    name: /^Plan a session on (?!this day)/,
   });
   fireEvent.click(nextButtons[4]);
   expect(within(screen.getByRole("dialog")).getByLabelText("Date")).toHaveValue(
@@ -164,4 +164,15 @@ it("does not offer day creation controls in read-only calendars", async () => {
   expect(
     screen.queryByRole("button", { name: /^Plan a session on / }),
   ).not.toBeInTheDocument();
+});
+
+it("plans from the selected day panel", async () => {
+  render(<Calendar />);
+  await screen.findByRole("button", { name: "Plan a session on this day" });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Plan a session on this day" }),
+  );
+  expect(within(screen.getByRole("dialog")).getByLabelText("Date")).toHaveValue(
+    new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" }),
+  );
 });

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import s from "./sidebar-navigation.module.css";
 export default function SidebarNavigation({
@@ -18,12 +18,22 @@ export default function SidebarNavigation({
     horizontal: false,
   });
   const path = usePathname();
+  const menuId = useId();
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("Menu");
+  useEffect(() => {
+    setOpen(false);
+  }, [path]);
   useEffect(() => {
     const el = nav.current;
     if (!el) return;
     const media = window.matchMedia("(max-width: 700px)");
     const measure = () => {
       const horizontal = media.matches;
+      const active = el.querySelector('[aria-current="page"]');
+      setCurrent(
+        active?.querySelector("span:last-child")?.textContent || "Menu",
+      );
       const start = horizontal ? el.scrollLeft : el.scrollTop;
       const size = horizontal ? el.clientWidth : el.clientHeight;
       const total = horizontal ? el.scrollWidth : el.scrollHeight;
@@ -83,8 +93,33 @@ export default function SidebarNavigation({
     });
   }
   return (
-    <div className={s.wrapper}>
+    <div className={s.wrapper} data-open={open}>
+      <button
+        type="button"
+        className={s.mobileToggle}
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span>{current}</span>
+        <span>
+          {open ? "Close menu" : "Menu"}{" "}
+          <span aria-hidden="true">{open ? "×" : "☰"}</span>
+        </span>
+      </button>
       <nav
+        id={menuId}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) setOpen(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setOpen(false);
+            (
+              e.currentTarget.previousElementSibling as HTMLButtonElement
+            )?.focus();
+          }
+        }}
         ref={nav}
         className={`${className} ${s.scroller}`}
         aria-label={label}

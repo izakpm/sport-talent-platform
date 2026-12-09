@@ -154,6 +154,10 @@ export function FamilyContent({ section }: { section: Section }) {
     [query, setQuery] = useState(""),
     [kind, setKind] = useState(""),
     [showCancelled, setShowCancelled] = useState(true);
+  const [calendarDay, setCalendarDay] = useState("");
+  useEffect(() => {
+    setCalendarDay("");
+  }, [month]);
   const [event, setEvent] = useState<
     ReturnType<typeof mergeShared<CalendarEvent>>[number] | null
   >(null);
@@ -461,9 +465,27 @@ export function FamilyContent({ section }: { section: Section }) {
             )}
             {section === "calendar" && (
               <>
-                {visible.filter(r => r.child.mode === "managed").map(r => <SessionInvitations key={r.child.id} childId={r.child.id} childName={fullName(r.child)} onChanged={() => setRetry(v => v + 1)} />)}
+                {visible
+                  .filter((r) => r.child.mode === "managed")
+                  .map((r) => (
+                    <SessionInvitations
+                      key={r.child.id}
+                      childId={r.child.id}
+                      childName={fullName(r.child)}
+                      onChanged={() => setRetry((v) => v + 1)}
+                    />
+                  ))}
                 {monthControls}
-                <CalendarExport events={events.map(e => ({...e.item, notes: [e.children.map(fullName).join(", "), e.item.notes].filter(Boolean).join("\n")}))} name={`family-calendar-${month}`} disabled={loading} />
+                <CalendarExport
+                  events={events.map((e) => ({
+                    ...e.item,
+                    notes: [e.children.map(fullName).join(", "), e.item.notes]
+                      .filter(Boolean)
+                      .join("\n"),
+                  }))}
+                  name={`family-calendar-${month}`}
+                  disabled={loading}
+                />
                 <div className={p.toolbar}>
                   <label>
                     Session type
@@ -513,7 +535,18 @@ export function FamilyContent({ section }: { section: Section }) {
                       >
                         {date && (
                           <>
-                            <b>{Number(date.slice(-2))}</b>
+                            <button
+                              className={p.dateButton}
+                              aria-label={`Show sessions on ${date}`}
+                              aria-pressed={calendarDay === date}
+                              onClick={() => setCalendarDay(date)}
+                            >
+                              <b>{Number(date.slice(-2))}</b>
+                              <span className={p.dayCount}>
+                                {events.filter((r) => r.item.date === date)
+                                  .length || ""}
+                              </span>
+                            </button>
                             {events
                               .filter((r) => r.item.date === date)
                               .map((r) => (
@@ -542,8 +575,26 @@ export function FamilyContent({ section }: { section: Section }) {
                     ))}
                   </div>
                 </div>
-                <h2 className={p.sectionHeading}>Sessions this month</h2>
-                {renderEvents(events)}
+                <div className={p.sectionHeading}>
+                  <h2>
+                    {calendarDay
+                      ? `Sessions on ${calendarDay}`
+                      : "Sessions this month"}
+                  </h2>
+                  {calendarDay && (
+                    <button
+                      className={s.secondary}
+                      onClick={() => setCalendarDay("")}
+                    >
+                      Show whole month
+                    </button>
+                  )}
+                </div>
+                {renderEvents(
+                  calendarDay
+                    ? events.filter((r) => r.item.date === calendarDay)
+                    : events,
+                )}
               </>
             )}
             {section === "profile" && (
@@ -893,7 +944,6 @@ export function FamilyContent({ section }: { section: Section }) {
                           {r.child.first_name}'s{" "}
                           {tab === "attendance" ? "attendance" : "training"}
                         </h2>
-
                       </div>
                       {tab === "attendance" ? (
                         r.attendance?.length ? (
@@ -909,7 +959,11 @@ export function FamilyContent({ section }: { section: Section }) {
                                       e.attendance_method,
                                     )}
                               </p>
-                              <ParentAttendanceRequest child={r.child} event={e} saved={() => setRetry(v=>v+1)} />
+                              <ParentAttendanceRequest
+                                child={r.child}
+                                event={e}
+                                saved={() => setRetry((v) => v + 1)}
+                              />
                             </div>
                           ))
                         ) : (
@@ -975,7 +1029,17 @@ export function FamilyContent({ section }: { section: Section }) {
           <p>{event.item.team_name || "Personal session"}</p>
           <p>{event.item.venue || "Venue to be confirmed"}</p>
           <p>{event.item.notes}</p>
-          {event.item.source !== "personal" && event.item.source !== "invitation" && event.children.map(child => <SessionAvailability key={child.id} sessionId={event.item.id} childId={child.id} childName={fullName(child)} readOnly={child.mode !== "managed"} />)}
+          {event.item.source !== "personal" &&
+            event.item.source !== "invitation" &&
+            event.children.map((child) => (
+              <SessionAvailability
+                key={child.id}
+                sessionId={event.item.id}
+                childId={child.id}
+                childName={fullName(child)}
+                readOnly={child.mode !== "managed"}
+              />
+            ))}
           {event.item.source === "personal" &&
             !event.item.cancelled &&
             event.children

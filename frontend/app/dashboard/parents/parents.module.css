@@ -331,3 +331,59 @@
 .calendarSummary p {
   margin: 0;
 }
+.dateButton {
+  border: 0;
+  background: transparent;
+  color: #0b1f2e;
+  border-radius: 6px;
+  padding: 6px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.dateButton[aria-pressed="true"] {
+  background: #ffca05;
+}
+.dayCount {
+  display: none;
+}
+@media (max-width: 700px) {
+  .calendar {
+    min-width: 0;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .calendar > strong {
+    padding: 10px 0;
+    font-size: 10px;
+  }
+  .calendarDay {
+    min-height: 64px;
+    padding: 1px;
+    min-width: 0;
+  }
+  .dateButton {
+    width: 100%;
+    height: 60px;
+    padding: 3px 0;
+  }
+  .dayCount {
+    display: block;
+    font-size: 10px;
+    min-height: 14px;
+  }
+  .calendarEvent {
+    display: none;
+  }
+  .sectionHeading {
+    flex-wrap: wrap;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: 0;
+  }
+  .toolbar input,
+  .toolbar select {
+    max-width: 100%;
+    min-width: 0;
+  }
+}

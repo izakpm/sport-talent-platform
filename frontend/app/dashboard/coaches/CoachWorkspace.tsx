@@ -6,6 +6,7 @@ import ActivityIcon from "../components/ActivityIcon";
 import Link from "next/link";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -52,10 +53,17 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId(),
+    descriptionId = useId();
   useEffect(() => {
     const dialog = ref.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      document.body.style.overflow = previousOverflow;
+    };
   }, []);
   return (
     <dialog
@@ -65,14 +73,16 @@ export function Modal({
         e.preventDefault();
         close();
       }}
-      aria-labelledby="planning-dialog-title"
-      aria-describedby="planning-dialog-description"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
     >
       <div className={styles.modalHeader}>
         <div>
           <p className={styles.eyebrow}>PLAYVERIFIED</p>
-          <h2 id="planning-dialog-title">{title}</h2>
-          <p id="planning-dialog-description" className={styles.muted}>
+          <h2 id={titleId} tabIndex={-1} autoFocus>
+            {title}
+          </h2>
+          <p id={descriptionId} className={styles.muted}>
             {description}
           </p>
         </div>
@@ -85,7 +95,7 @@ export function Modal({
           ×
         </button>
       </div>
-      {children}
+      <div className={styles.modalBody}>{children}</div>
     </dialog>
   );
 }
@@ -678,7 +688,11 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                       </p>
                     </section>
                     <div className={styles.toolbar}>
-                      <CalendarExport events={visible} name={`team-schedule-${month}`} disabled={loading} />
+                      <CalendarExport
+                        events={visible}
+                        name={`team-schedule-${month}`}
+                        disabled={loading}
+                      />
                       <div className={styles.monthControls}>
                         <button
                           aria-label="Previous month"
@@ -686,12 +700,20 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
                         >
                           ‹
                         </button>
-                        <h2>
-                          {displayDate(`${month}-01`, {
-                            month: "long",
-                            year: "numeric",
-                          })}
-                        </h2>
+                        <label className={styles.monthPicker}>
+                          Month
+                          <input
+                            aria-label="Schedule month"
+                            type="month"
+                            value={month}
+                            onChange={(e) => {
+                              if (
+                                /^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)
+                              )
+                                setMonth(e.target.value);
+                            }}
+                          />
+                        </label>
                         <button
                           aria-label="Next month"
                           onClick={() => setMonth(shiftMonth(month, 1))}
@@ -807,6 +829,13 @@ export default function CoachWorkspace({ mode }: { mode: Mode }) {
             )}
           </>
         )
+      )}
+      {mode === "schedule" && teams.length > 0 && !selectedArchived && (
+        <div className={styles.mobileScheduleAction}>
+          <button className={styles.primary} onClick={() => addSession()}>
+            + Add session
+          </button>
+        </div>
       )}
       {teamEditor && (
         <TeamEditor
@@ -1146,10 +1175,17 @@ function SessionEditor({
           >
             Attendance & QR
           </button>
-          <button aria-pressed={panel === "availability"} onClick={() => setPanel("availability")}>Availability</button>
+          <button
+            aria-pressed={panel === "availability"}
+            onClick={() => setPanel("availability")}
+          >
+            Availability
+          </button>
         </div>
       )}
-      {event && panel === "availability" ? <SessionAvailability sessionId={event.id} coach /> : event && panel === "attendance" ? (
+      {event && panel === "availability" ? (
+        <SessionAvailability sessionId={event.id} coach />
+      ) : event && panel === "attendance" ? (
         <SessionAttendance
           sessionId={event.id}
           onCancelled={() =>
