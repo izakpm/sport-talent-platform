@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { fetchWithAuth } from "../../lib/api";
 import s from "../coaches/workspace.module.css";
 import c from "./availability.module.css";
@@ -37,7 +37,10 @@ export default function SessionAvailability({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [retry, setRetry] = useState(0);
+  const revision = useRef(0);
+  const saving = useRef(false);
+  const dirty = useRef(false);
+  const refreshRef = useRef<() => void>(() => {});
   const id = useId();
   async function request(body?: unknown): Promise<Data> {
     const res = await fetchWithAuth(
@@ -59,41 +62,83 @@ export default function SessionAvailability({
   }
   useEffect(() => {
     let active = true;
+    let refreshing = false;
+    revision.current++;
+    saving.current = false;
+    dirty.current = false;
+    setBusy(false);
     setData(null);
+    setNote("");
+    setStatus("going");
     setError("");
     setMessage("");
-    request()
-      .then((d) => {
-        if (active) {
+    const refresh = async () => {
+      if (refreshing || saving.current) return;
+      refreshing = true;
+      const version = ++revision.current;
+      try {
+        const d = await request();
+        if (active && version === revision.current) {
           setData(d);
-          setNote(d.response?.note || "");
-          setStatus(
-            ["going", "maybe", "unavailable"].includes(d.response?.status || "")
-              ? d.response!.status
-              : "going",
-          );
+          setError("");
+          if (!dirty.current) {
+            setNote(d.response?.note || "");
+            setStatus(
+              ["going", "maybe", "unavailable"].includes(
+                d.response?.status || "",
+              )
+                ? d.response!.status
+                : "going",
+            );
+          }
         }
-      })
-      .catch((e) => {
-        if (active) setError(e.message);
-      });
+      } catch (e) {
+        if (active && version === revision.current)
+          setError((e as Error).message);
+      } finally {
+        refreshing = false;
+      }
+    };
+    refreshRef.current = refresh;
+    const visible = () => {
+      if (!document.hidden) void refresh();
+    };
+    void refresh();
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", visible);
     return () => {
       active = false;
+      revision.current++;
+      refreshRef.current = () => {};
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", visible);
     };
     // Session/child identity changes must discard the previous response.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, childId, retry]);
+  }, [sessionId, childId]);
   async function save() {
+    if (saving.current) return;
+    saving.current = true;
+    const version = ++revision.current;
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      setData(await request({ status, note }));
+      const result = await request({ status, note });
+      if (version !== revision.current) return;
+      setData(result);
+      dirty.current = false;
+      setNote(result.response?.note || "");
       setMessage("Availability saved. Your coach can see your response.");
     } catch (e) {
-      setError((e as Error).message);
+      if (version === revision.current) setError((e as Error).message);
     } finally {
-      setBusy(false);
+      if (version === revision.current) {
+        saving.current = false;
+        setBusy(false);
+      }
     }
   }
   return (
@@ -110,7 +155,8 @@ export default function SessionAvailability({
         {coach && (
           <button
             className={s.textButton}
-            onClick={() => setRetry((v) => v + 1)}
+            disabled={busy}
+            onClick={() => refreshRef.current()}
           >
             Refresh
           </button>
@@ -124,7 +170,8 @@ export default function SessionAvailability({
           {error}{" "}
           <button
             className={s.textButton}
-            onClick={() => setRetry((v) => v + 1)}
+            disabled={busy}
+            onClick={() => refreshRef.current()}
           >
             Try again
           </button>
@@ -184,7 +231,10 @@ export default function SessionAvailability({
                 id={id}
                 value={status}
                 disabled={busy}
-                onChange={(e) => setStatus(e.target.value)}
+                onChange={(e) => {
+                  dirty.current = true;
+                  setStatus(e.target.value);
+                }}
               >
                 {["going", "maybe", "unavailable"].map((key) => (
                   <option key={key} value={key}>
@@ -201,7 +251,10 @@ export default function SessionAvailability({
                 rows={2}
                 value={note}
                 disabled={busy}
-                onChange={(e) => setNote(e.target.value)}
+                onChange={(e) => {
+                  dirty.current = true;
+                  setNote(e.target.value);
+                }}
                 placeholder="For example, arriving 10 minutes late"
               />
               <button className={s.primary} disabled={busy} onClick={save}>
