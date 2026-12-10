@@ -24,17 +24,38 @@ export default function Parents() {
     } | null>(null);
   useEffect(() => {
     let active = true;
-    family<GuardianChild[]>("/children")
-      .then((r) => {
+    let inFlight = false;
+    const load = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const linked = await family<GuardianChild[]>("/children");
         if (active) {
-          setRows(r);
+          setRows(linked);
           setError("");
         }
-      })
-      .catch((e) => active && setError(e.message))
-      .finally(() => active && setLoading(false));
+      } catch (e) {
+        if (active) {
+          setRows([]);
+          setError((e as Error).message);
+        }
+      } finally {
+        inFlight = false;
+        if (active) setLoading(false);
+      }
+    };
+    const visible = () => {
+      if (!document.hidden) void load();
+    };
+    void load();
+    const timer = setInterval(load, 15000);
+    window.addEventListener("focus", visible);
+    document.addEventListener("visibilitychange", visible);
     return () => {
       active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", visible);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, [retry]);
   async function submit(e: FormEvent<HTMLFormElement>) {

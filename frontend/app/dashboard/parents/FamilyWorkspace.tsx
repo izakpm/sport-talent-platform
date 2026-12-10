@@ -186,21 +186,62 @@ export function FamilyContent({ section }: { section: Section }) {
     setRows([]);
     setError("");
     setEvent(null);
-    async function refresh() {
+    let inFlight = false;
+    let linkRequest = 0;
+    let allowed = new Set<string>();
+    function reconcile(linked: GuardianChild[]) {
+      allowed = new Set(linked.map((child) => child.id));
+      setChildren(linked);
+      setRows((previous) =>
+        previous.filter((row) => allowed.has(row.child.id)),
+      );
+      setEvent((previous) => {
+        if (!previous) return null;
+        const children = previous.children.filter((child) =>
+          allowed.has(child.id),
+        );
+        return children.length ? { ...previous, children } : null;
+      });
+      setProfileEditor((previous) =>
+        previous && allowed.has(previous.child.id) ? previous : null,
+      );
+      setSessionEditor((previous) =>
+        previous && allowed.has(previous.child.id) ? previous : null,
+      );
+      setCancelSession((previous) =>
+        previous && allowed.has(previous.child.id) ? previous : null,
+      );
+    }
+    async function readLinks() {
+      const version = ++linkRequest;
       try {
         const linked = (await family<GuardianChild[]>("/children")).filter(
           (c) => c.status === "accepted",
         );
+        if (!active || version !== linkRequest) return null;
+        reconcile(linked);
+        return linked;
+      } catch (e) {
+        if (active && version === linkRequest) reconcile([]);
+        throw e;
+      }
+    }
+    async function refresh() {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const linked = await readLinks();
+        if (!linked) return;
         const data = await Promise.all(
           linked.map((c) => loadChild(c, section, month)),
         );
         if (active) {
-          setChildren(linked);
-          setRows(data);
+          const permitted = data.filter((row) => allowed.has(row.child.id));
+          setRows(permitted);
           setEvent((previous) => {
             if (!previous) return null;
             const updated = mergeShared(
-              data
+              permitted
                 .filter((row) => !row.error)
                 .map((row) => ({
                   child: row.child,
@@ -224,14 +265,26 @@ export function FamilyContent({ section }: { section: Section }) {
           setError((e as Error).message);
         }
       } finally {
+        inFlight = false;
         if (active) setLoading(false);
       }
     }
+    const visible = () => {
+      if (!document.hidden) void refresh();
+    };
     refresh();
     const timer = setInterval(refresh, 60000);
+    const accessTimer = setInterval(() => {
+      void readLinks().catch(() => {});
+    }, 15000);
+    window.addEventListener("focus", visible);
+    document.addEventListener("visibilitychange", visible);
     return () => {
       active = false;
       clearInterval(timer);
+      clearInterval(accessTimer);
+      window.removeEventListener("focus", visible);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, [section, month, retry]);
   const invalid =
