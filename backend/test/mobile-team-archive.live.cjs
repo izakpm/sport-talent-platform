@@ -457,12 +457,8 @@ async function set(p, selector, value) {
         ])
       ).rows[0].archived_at,
     );
-    await cp
-      .select('select[aria-label="Show teams"]', 'archived')
-      .catch(async () => {
-        const select = await cp.$('select');
-        await select.select('archived');
-      });
+    await cp.waitForSelector('select');
+    await cp.select('select', 'archived');
     await cp.waitForFunction(
       (n) => document.body.textContent.includes(n),
       {},
