@@ -151,7 +151,7 @@ export class GuardianService {
   async remove(id: string, link: string) {
     await this.authorize(id);
     const rows = await this.db.query(
-      "UPDATE guardian_links SET status='revoked',updated_at=now() WHERE id=$1 AND guardian_id=$2 AND mode='view' RETURNING id",
+      "WITH changed AS (UPDATE guardian_links SET status='revoked',updated_at=now() WHERE id=$1 AND guardian_id=$2 AND mode='view' RETURNING id) SELECT * FROM changed",
       [link, id],
     );
     if (!rows.length) throw new NotFoundException('Link not found.');
@@ -161,7 +161,7 @@ export class GuardianService {
     await this.authorize(id);
     const code = 'PV-' + randomBytes(12).toString('hex').toUpperCase();
     const rows = await this.db.query(
-      `UPDATE guardian_links SET coach_code_hash=$3,coach_code_expires=now()+interval '7 days' WHERE guardian_id=$1 AND child_id=$2 AND mode='managed' AND status='accepted' RETURNING coach_code_expires`,
+      `WITH changed AS (UPDATE guardian_links SET coach_code_hash=$3,coach_code_expires=now()+interval '7 days' WHERE guardian_id=$1 AND child_id=$2 AND mode='managed' AND status='accepted' RETURNING coach_code_expires) SELECT * FROM changed`,
       [id, child, codeHash(code)],
     );
     if (!rows.length) throw new NotFoundException('Managed child not found.');
