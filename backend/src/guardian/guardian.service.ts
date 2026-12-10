@@ -142,7 +142,7 @@ export class GuardianService {
         'Choose approve, decline or remove access.',
       );
     const rows = await this.db.query(
-      `UPDATE guardian_links SET status=$3,updated_at=now() WHERE id=$1 AND child_id=$2 AND mode='view' AND status IN ('pending','accepted') RETURNING id`,
+      `WITH changed AS (UPDATE guardian_links SET status=$3,updated_at=now() WHERE id=$1 AND child_id=$2 AND mode='view' AND status IN ('pending','accepted') RETURNING id) SELECT * FROM changed`,
       [link, id, body.status],
     );
     if (!rows.length) throw new NotFoundException('Link request not found.');
