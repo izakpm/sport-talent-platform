@@ -522,6 +522,12 @@ export default function AthleteCalendar({
           close={() => setSelected(null)}
         >
           <div className={s.form}>
+            {selected.team_archived_at && (
+              <p role="status" className={c.cancellation}>
+                Team archived — this session is kept for your records.
+                Availability is closed.
+              </p>
+            )}
             {selected.cancelled && (
               <p role="status" className={c.cancellation}>
                 Cancelled — this session is not taking place.{" "}
@@ -568,6 +574,7 @@ export default function AthleteCalendar({
               </p>
             </div>
             {!selected.cancelled &&
+              !selected.team_archived_at &&
               selected.source !== "personal" &&
               selected.source !== "invitation" && (
                 <SessionAvailability
@@ -660,7 +667,9 @@ function EventCard({
         </span>
         <strong className={e.cancelled ? c.strike : ""}>{e.title}</strong>
         <small>
-          {e.team_name} · {e.venue || "Venue to be confirmed"} ·{" "}
+          {e.team_name}
+          {e.team_archived_at ? " · Archived team" : ""} ·{" "}
+          {e.venue || "Venue to be confirmed"} ·{" "}
           {e.timezone === "Africa/Johannesburg" ? "SAST" : e.timezone}
         </small>
       </span>

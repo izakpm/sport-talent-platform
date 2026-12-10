@@ -30,6 +30,7 @@ export type HubTeam = {
   archived_at?: string | null;
 };
 export type HubEvent = {
+  team_archived_at?: string | null;
   id: string;
   team_id: string;
   title: string;

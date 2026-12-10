@@ -15,7 +15,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import * as QRCode from 'qrcode';
 import { textField } from '../coach-planning/planning.validation';
 const hash = (code: string) => createHash('sha256').update(code).digest('hex');
-const EVENT = `e.id,e.team_id,e.title,e.cancelled,to_char(e.date,'YYYY-MM-DD') AS date,to_char(e.start_time,'HH24:MI') AS start_time,to_char(e.end_time,'HH24:MI') AS end_time,e.venue,t.name AS team_name,(e.date+e.start_time) AT TIME ZONE t.timezone AS starts_at,(e.date+e.end_time) AT TIME ZONE t.timezone AS ends_at`;
+const EVENT = `e.id,e.team_id,e.title,e.cancelled,t.archived_at AS team_archived_at,to_char(e.date,'YYYY-MM-DD') AS date,to_char(e.start_time,'HH24:MI') AS start_time,to_char(e.end_time,'HH24:MI') AS end_time,e.venue,t.name AS team_name,(e.date+e.start_time) AT TIME ZONE t.timezone AS starts_at,(e.date+e.end_time) AT TIME ZONE t.timezone AS ends_at`;
 export function checkWindow(event: any, now = Date.now()) {
   if (event.cancelled)
     throw new ConflictException('This session has been cancelled.');

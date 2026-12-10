@@ -200,10 +200,12 @@ export function FamilyContent({ section }: { section: Section }) {
           setEvent((previous) => {
             if (!previous) return null;
             const updated = mergeShared(
-              data.filter((row) => !row.error).map((row) => ({
-                child: row.child,
-                values: row.calendar || [],
-              })),
+              data
+                .filter((row) => !row.error)
+                .map((row) => ({
+                  child: row.child,
+                  values: row.calendar || [],
+                })),
             ).find((row) => row.item.id === previous.item.id);
             const children = updated?.children.filter((child) =>
               previous.children.some((old) => old.id === child.id),
@@ -316,7 +318,8 @@ export function FamilyContent({ section }: { section: Section }) {
               {r.item.timezone}
             </span>
             <span>
-              {r.item.team_name || "Personal session"} ·{" "}
+              {r.item.team_name || "Personal session"}
+              {r.item.team_archived_at ? " · Archived team" : ""} ·{" "}
               {r.item.venue || "Venue to be confirmed"}
             </span>
             {r.item.cancelled && <b>Cancelled</b>}
@@ -1043,9 +1046,16 @@ export function FamilyContent({ section }: { section: Section }) {
             {event.item.end_time.slice(0, 5)} · {event.item.timezone}
           </p>
           <p>{event.item.team_name || "Personal session"}</p>
+          {event.item.team_archived_at && (
+            <p role="status">
+              Team archived — this session is kept for your records.
+              Availability is closed.
+            </p>
+          )}
           <p>{event.item.venue || "Venue to be confirmed"}</p>
           <p>{event.item.notes}</p>
           {!event.item.cancelled &&
+            !event.item.team_archived_at &&
             event.item.source !== "personal" &&
             event.item.source !== "invitation" &&
             event.children.map((child) => (
