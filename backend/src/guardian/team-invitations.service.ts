@@ -120,7 +120,7 @@ export class TeamInvitationsService {
   async parentList(id: string) {
     await this.authorize(id, 'GUARDIAN');
     return this.db.query(
-      `SELECT ${columns} ${joins} WHERE i.guardian_id=$1 OR (i.status='awaiting_parent' AND EXISTS(SELECT 1 FROM guardian_links l WHERE l.guardian_id=$1 AND l.child_id=i.child_id AND l.status='accepted')) ORDER BY i.created_at DESC LIMIT 100`,
+      `SELECT ${columns} ${joins} WHERE (i.guardian_id=$1 OR i.status='awaiting_parent') AND EXISTS(SELECT 1 FROM guardian_links l WHERE l.guardian_id=$1 AND l.child_id=i.child_id AND l.status='accepted') ORDER BY i.created_at DESC LIMIT 100`,
       [id],
     );
   }

@@ -84,11 +84,34 @@ export default function TeamInvitations({
         .then((v) => {
           if (live) {
             setItems(v);
+            if (!teamId && !athlete) {
+              setParentReview((previous) =>
+                previous
+                  ? v.find(
+                      (item) =>
+                        item.id === previous.id &&
+                        item.status === "awaiting_parent",
+                    ) || null
+                  : null,
+              );
+              setDetails((previous) =>
+                previous
+                  ? v.find((item) => item.id === previous.id) || null
+                  : null,
+              );
+            }
             setError("");
           }
         })
         .catch((e) => {
-          if (live) setError(e.message);
+          if (live) {
+            setError(e.message);
+            if (!teamId && !athlete) {
+              setItems([]);
+              setParentReview(null);
+              setDetails(null);
+            }
+          }
         })
         .finally(() => {
           inFlight = false;
@@ -101,7 +124,7 @@ export default function TeamInvitations({
     void load();
     window.addEventListener("focus", visible);
     document.addEventListener("visibilitychange", visible);
-    const timer = setInterval(load, 60000);
+    const timer = setInterval(load, !teamId && !athlete ? 15000 : 60000);
     window.addEventListener("workspace-updated", load);
     return () => {
       live = false;
@@ -110,7 +133,7 @@ export default function TeamInvitations({
       document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("workspace-updated", load);
     };
-  }, [path, retry, teamId, delegated]);
+  }, [path, retry, teamId, delegated, athlete]);
   async function create() {
     setBusy(true);
     setError("");
