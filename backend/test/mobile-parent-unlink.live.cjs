@@ -517,11 +517,12 @@ async function set(p, selector, value) {
       [profile, 'profile'],
     ]) {
       last = p;
+      await p.bringToFront();
       await p.waitForFunction(
         () =>
           !document.querySelector('dialog[open]') &&
           !document.body.textContent.includes('QA Alex Sibling'),
-        { timeout: 75000 },
+        { timeout: 75000, polling: 250 },
       );
       await shot(p, label + '-revoked');
       await p.reload({ waitUntil: 'networkidle0' });
@@ -570,6 +571,7 @@ async function set(p, selector, value) {
       ).data.counts.maybe,
       1,
     );
+    await calendar.bringToFront();
     await calendar.goto(
       'https://playverified.app/dashboard/parents/calendar?child=' +
         other.childId,
